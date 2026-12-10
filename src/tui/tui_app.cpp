@@ -9,6 +9,9 @@
 #include "tui/core/tui_state.hpp"
 #include "tui/core/tui_view.hpp"
 #include "tools/tool_registry.hpp"
+#include "memory/reminders.hpp"
+#include "utils/log.hpp"
+
 
 #include "ftxui/component/component.hpp"
 #include "ftxui/component/screen_interactive.hpp"
@@ -18,12 +21,13 @@
 #include <fstream>
 #include <iostream>
 #include <thread>
+#include <cstdint>
 
 using namespace ftxui;
 
 int run_tui(ChatSession& session, Memory& memory, TuiPrompter& prompter,
             const std::string& status, ToolRegistry& tools, int history_max,
-            ModelSwitcher* models) {
+            ModelSwitcher* models, Reminders* reminders) {
     // Semua penulis std::cerr (peringatan di mana pun) tidak boleh merusak layar.
     std::ofstream devnull("/dev/null");
     std::streambuf* old_err = std::cerr.rdbuf(devnull.rdbuf());
@@ -67,13 +71,31 @@ int run_tui(ChatSession& session, Memory& memory, TuiPrompter& prompter,
                  [&] { screen.ExitLoopClosure()(); }, worker, tools, models};
     auto app = CatchEvent(view, [&](Event e) { return handle_event(e, deps); });
 
-    // Menggerakkan indikator berputar hanya saat sibuk.
+    // Menggerakkan indikator berputar saat sibuk, dan membunyikan pengingat yang jatuh tempo.
     std::thread ticker([&] {
+        int tick = 0;
+        bool warned = false;
         while (!st.quit) {
             std::this_thread::sleep_for(std::chrono::milliseconds(150));
             if (st.busy) {
                 ++st.frame;
                 refresh();
+            }
+            if (reminders && ++tick % 7 == 0) {   // sekitar tiap 1 detik
+                try {
+                    const std::int64_t now = reminder_now();
+                    const auto due = reminders->take_due(now);
+                    for (const auto& r : due) st.add("info", format_reminder(r, now));
+                    if (!due.empty()) {
+                        logger::info("reminder", "berbunyi jumlah=" + std::to_string(due.size()));
+                        refresh();
+                    }
+                } catch (const std::exception& e) {
+                    if (!warned) {
+                        logger::warn("reminder", std::string("gagal memeriksa: ") + e.what());
+                        warned = true;
+                    }
+                }
             }
         }
     });

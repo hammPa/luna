@@ -18,6 +18,7 @@
 #include "tools/builtin/system/close_app.hpp"
 #include "tools/builtin/system/calculator.hpp"
 #include "tools/builtin/system/system_info.hpp"
+#include "tools/builtin/system/reminder_tools.hpp"
 // window (Hyprland)
 #include "tools/builtin/window/switch_workspace.hpp"
 #include "tools/builtin/window/list_windows.hpp"

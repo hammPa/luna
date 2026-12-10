@@ -42,3 +42,7 @@
 | `/model` tidak dikenali di Telegram | Memang tidak tersedia di Telegram; ganti `active` di config lalu restart |
 | Layar menampilkan "kena rate limit, coba ulang N/2 dalam X dtk..." | Provider membatasi token per menit (mis. Groq 8000 TPM). Luna menunggu lalu mengirim ulang otomatis; Esc membatalkan. Normal, tidak perlu tindakan |
 | `HTTP 503 ... [429] ... Please try again in 29s` (log: `rate limit, tunggu ... melebihi batas, menyerah`) | Server meminta tunggu lebih dari 20 detik, jadi Luna tidak mengulang. Tunggu sebentar lalu kirim lagi. Untuk menghindarinya, perkecil request: `/profile nama` atau `/tool off nama` supaya lebih sedikit tool dikirim, dan `/clear` bila riwayat panjang |
+| Pengingat tidak berbunyi | Luna sedang tidak berjalan, atau hanya berjalan sebagai bot Telegram (pengingat tidak dikirim ke Telegram). Buka TUI atau CLI: yang jatuh tempo tampil dengan tanda "terlewat" |
+| Pengingat dari Telegram tidak masuk ke HP | Memang tidak dikirim ke Telegram; lihat bagian Pengingat di `tools.md` |
+| `set_reminder`: "Format at harus ..." atau "Waktu itu sudah lewat" | Pakai `YYYY-MM-DD HH:MM` (waktu lokal) untuk masa depan, atau `in_minutes` |
+| `set_reminder`: "terlalu banyak pengingat menunggu" | Batas 100; batalkan sebagian dengan `cancel_reminder` |

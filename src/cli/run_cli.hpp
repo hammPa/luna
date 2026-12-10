@@ -7,7 +7,9 @@
 #include "tools/tool_registry.hpp"
 #include "utils/config.hpp"
 
+class Reminders;
+
 // Menjalankan mode CLI (stdin/stdout). Mengembalikan kode keluar proses.
 int run_cli(const LLMBackend& backend, const Config& cfg,
             ChatSession& session, Memory& memory, ToolRegistry& tools,
-            ModelSwitcher& models);
+            ModelSwitcher& models, Reminders* reminders);

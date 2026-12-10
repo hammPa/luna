@@ -2,7 +2,7 @@
 
 Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmuka TUI. Luna bisa ngobrol, mengingat hal tentangmu, menjalankan tool (file, aplikasi, URL, workspace dan jendela desktop, kirim file), dan bisa dikendalikan dari HP lewat bot Telegram, dengan sistem izin berlapis supaya aksi berbahaya tidak jalan sembarangan.
 
-**Versi saat ini: 1.5.10**
+**Versi saat ini: 1.6.0**
 
 [Riwayat versi](CHANGELOG.md)
 
@@ -27,6 +27,7 @@ Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmu
 - **Retry rate limit**: request yang kena rate limit (429) dicoba ulang otomatis (maks 2 kali, tunggu sampai 20 detik). Di TUI dan CLI ada indikator "coba ulang N/2 dalam X dtk", dan Esc / Ctrl+C tetap bisa membatalkan. Byte UTF-8 rusak tidak lagi menggagalkan giliran.
 - **Aktivitas tool di layar**: selama tool berjalan, baris `luna` menampilkan "menjalankan nama_tool...". Setelah selesai, satu baris `info` mencatat hasilnya (`✓ nama · N ms`, `✗ nama · gagal`, atau `✗ nama · ditolak`) di TUI dan CLI.
 - **Cari isi file**: `grep_files` mencari teks di dalam isi file workspace dan subfolder (teks biasa, bukan regex). Hanya membaca, dan melewati file biner, symlink, serta file rahasia.
+- **Pengingat**: `set_reminder`, `list_reminders`, `cancel_reminder`. Saat jatuh tempo, teksnya tampil di layar TUI dan CLI tanpa memanggil model. Dari Telegram, pengingat bisa dibuat, dilihat, dan dibatalkan, tapi tidak dikirim ke Telegram. Hanya berbunyi selagi Luna terbuka.
 
 ## Prasyarat
 
@@ -124,12 +125,13 @@ Argumen pertama adalah path config (default `config.json`). Argumen kedua opsion
 - [x] Retry otomatis rate limit (429) dengan indikator, tahan UTF-8 rusak
 - [x] TUI dan CLI: aktivitas tool di layar
 - [x] `grep_files` (cari isi file)
+- [x] Pengingat (tampil di TUI dan CLI; Telegram hanya mengelola)
 - [ ] Tool tambahan: kontrol volume dan media
 - [ ] `fetch_url` (baca isi halaman, dengan pengaman SSRF)
 - [ ] TUI: seleksi mouse otomatis.
 - [ ] Streaming balasan
 - [ ] `open_url` dengan pilihan browser dan jendela baru
 - [ ] Tes otomatis (target CMake) dan CI
-- [ ] Service systemd, pengingat, dan tugas terjadwal
+- [ ] Service systemd dan tugas terjadwal
 - [ ] Sudo dengan allowlist perintah
 - [ ] Voice note Telegram dan input suara (STT/TTS di luar inti Luna)

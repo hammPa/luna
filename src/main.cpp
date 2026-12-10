@@ -3,6 +3,7 @@
 #include "cli/run_cli.hpp"
 #include "llm/backend_factory.hpp"
 #include "memory/memory.hpp"
+#include "memory/reminders.hpp"
 #include "utils/config.hpp"
 
 #include "tools/permission.hpp"
@@ -58,6 +59,7 @@ struct App : ModelSwitcher {
     Config cfg;
     std::unique_ptr<LLMBackend> backend;
     std::unique_ptr<Memory> memory;
+    std::unique_ptr<Reminders> reminders;   // nullptr di mode Telegram
     TelegramPrompter telegram_prompter;
     TerminalPrompter terminal_prompter;
     TuiPrompter tui_prompter;
@@ -114,12 +116,13 @@ bool start_app(App& app, const std::string& config_path, Mode mode) {
         
         app.backend = create_backend(app.cfg);
         app.memory = std::make_unique<Memory>(app.cfg.memory_db);
+        app.reminders = std::make_unique<Reminders>(app.cfg.memory_db);
         app.search_provider = make_search_provider(app.cfg);
 
         app.gate = std::make_unique<PermissionGate>(make_policy(app.cfg.permissions), prompter);
         app.registry = std::make_unique<ToolRegistry>(*app.gate);
 
-        register_tools(*app.registry, app.cfg, app.guard, file_sink, app.search_provider.get(), mode == Mode::Telegram);
+        register_tools(*app.registry, app.cfg, app.guard, file_sink, app.search_provider.get(), mode == Mode::Telegram, app.reminders.get());
 
         app.registry->set_profiles(app.cfg.profiles);
         if (!app.cfg.active_profile.empty()) {
@@ -188,10 +191,10 @@ int main(int argc, char** argv) {
     if (mode == Mode::Tui) {
         const std::string status = app.backend->name() + " · " + app.cfg.model;
         const int rc = run_tui(*app.session, *app.memory, app.tui_prompter, status,
-                               *app.registry, app.cfg.input_history_max, &app);
+                               *app.registry, app.cfg.input_history_max, &app, app.reminders.get());
         logger::info("app", "berhenti");
         return rc;
     }
 
-    return run_cli(*app.backend, app.cfg, *app.session, *app.memory, *app.registry, app);
+    return run_cli(*app.backend, app.cfg, *app.session, *app.memory, *app.registry, app, app.reminders.get());
 }

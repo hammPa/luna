@@ -1,7 +1,7 @@
 #include "memory/memory.hpp"
 
 Memory::Memory(const std::string& db_path)
-    : db_(db_path, SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE) {
+    : db_(db_path, SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE, 2000) {
     db_.exec(R"(
         CREATE TABLE IF NOT EXISTS messages (
             id         INTEGER PRIMARY KEY AUTOINCREMENT,

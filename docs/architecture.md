@@ -13,13 +13,15 @@ luna/
     ├── cli/                run_cli (mode --cli)
     ├── llm/                tipe, interface LLMBackend, factory
     │   └── openai/       openai_backend, openai_http (error HTTP, retry), openai_format (konversi pesan dan tool)
-    ├── memory/             Memory (SQLite: messages, facts)
+    ├── memory/             Memory (SQLite: messages, facts), Reminders (pengingat)
     ├── search/             SearchProvider, TavilyProvider, search_factory
     ├── tools/              Tool, ToolRegistry, PermissionGate, PathGuard, Prompter, FileSink, FileBlocklist
     │   └── builtin/
     │       ├── files/    list_dir, read_file, create_file, patch_file, write_file,
-    │       │             delete_file, search_files, send_file
-    │       ├── system/   get_time, open_url, open_app, close_app
+    │       │             delete_file, search_files, send_file, create_dir, append_file,
+    │       │             move_file, grep_files
+    │       ├── system/   get_time, open_url, open_app, close_app, calculator, system_info,
+    │       │             reminder_tools (set/list/cancel)
     │       ├── window/   switch_workspace, list_windows, focus_window, close_window
     │       └── web/      weather, search_web
     ├── telegram/           client, prompter, loop, file_sink, telegram_format
@@ -68,3 +70,13 @@ Selain itu, `dump()` JSON yang dikirim ke LLM memakai `error_handler_t::replace`
 - `set_tool_event`: dipanggil sekali per tool dengan `ToolEvent{name, status, ms}`. `format_tool_event` (di `chat_session.hpp`) membuat teksnya. TUI menaruhnya sebagai baris `info`, CLI mencetak baris redup, Telegram tidak memasang callback.
 
 Status diturunkan dari teks hasil tool karena `ToolRegistry::run` hanya mengembalikan teks: awalan `Error` = `gagal`; awalan `User menolak` atau `Ditolak oleh kebijakan` (teks dari `PermissionGate`) = `ditolak`; selain itu `ok`. Kalau teks penolakan di `permission.cpp` diubah, `classify_tool_result` di `chat_session.cpp` harus ikut diubah. Seperti kabar retry, `set_tool_event` tidak ikut `set_backend` karena tidak bergantung pada backend, dan harus dilepas (`nullptr`) sebelum `run_tui` selesai karena merujuk state lokal.
+
+## Pengingat
+
+`Reminders` (`memory/reminders.hpp`, header-only) menyimpan pengingat di tabel `reminders` pada file `memory_db` yang sama dengan `Memory`, tapi lewat **koneksi SQLite dan mutex sendiri**. Alasannya, tiga thread menyentuh database: thread kerja (tool), thread UI, dan `ticker`. Memisahkan koneksi menghindari satu koneksi dipakai bersamaan, dan `Memory` tidak berubah (hanya diberi waktu tunggu 2 detik agar dua koneksi tidak saling menolak). Waktu disimpan sebagai detik epoch.
+
+- Tool (`tools/builtin/system/reminder_tools.hpp`) hanya membuat, melihat, dan membatalkan. `set_reminder` berisiko Write, dan waktu jatuh tempo hasil hitungan ditampilkan di prompt izin.
+- `take_due(now)` mengambil yang jatuh tempo dan menandainya sudah berbunyi di bawah mutex, jadi satu pengingat tidak berbunyi dua kali di dalam satu proses.
+- Pemeriksa ada di UI, bukan di inti: `ticker` TUI memeriksa sekitar tiap 1 detik dan menaruh baris `info`; CLI memeriksa sebelum tiap prompt. Tidak ada pemanggilan model.
+- Mode Telegram mendaftarkan tool tanpa pembunyi, dengan catatan di deskripsi dan hasil `set_reminder` agar model tidak menjanjikan notifikasi.
+- Jam sekarang disisipkan di system prompt tiap giliran (`now_line` di `chat_session.cpp`), sehingga model bisa menghitung "besok jam 9" tanpa memanggil `get_time`.

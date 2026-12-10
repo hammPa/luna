@@ -5,6 +5,7 @@
 #include "utils/ctx_format.hpp"
 #include "utils/log.hpp"
 #include "utils/markdown_ansi.hpp"
+#include "memory/reminders.hpp"
 
 #include <unistd.h>
 
@@ -29,7 +30,7 @@ void on_sigint(int) {
 
 int run_cli(const LLMBackend& backend, const Config& cfg,
             ChatSession& session, Memory& memory, ToolRegistry& tools,
-            ModelSwitcher& models) {
+            ModelSwitcher& models, Reminders* reminders) {
     std::cout << "Backend: " << backend.name() << " | Model: " << cfg.model
               << " | Riwayat dimuat: " << session.history_size() << " pesan"
               << "\nPerintah: /remember kunci=nilai, /facts, exit\n";
@@ -49,6 +50,16 @@ int run_cli(const LLMBackend& backend, const Config& cfg,
 
     std::string line;
     while (true) {
+        if (reminders) {
+            try {
+                const std::int64_t now = reminder_now();
+                for (const auto& r : reminders->take_due(now)) {
+                    std::cout << "\x1b[1m" << format_reminder(r, now) << "\x1b[0m\n";
+                }
+            } catch (const std::exception& e) {
+                logger::warn("reminder", std::string("gagal memeriksa: ") + e.what());
+            }
+        }
         std::cout << "> " << std::flush;
         if (!std::getline(std::cin, line)) break;
         if (line == "exit" || line == "quit") break;

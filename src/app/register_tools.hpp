@@ -8,6 +8,8 @@
 
 #include <memory>
 
+class Reminders;
+
 void register_tools(ToolRegistry& registry, const Config& cfg,
                     std::unique_ptr<PathGuard>& guard, FileSink& file_sink,
-                    SearchProvider* search, bool telegram_mode);
+                    SearchProvider* search, bool telegram_mode, Reminders* reminders);

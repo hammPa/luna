@@ -4,7 +4,9 @@
 #include "utils/cancel.hpp"
 
 #include <chrono>
+#include <ctime>
 #include <iostream>
+#include <string>
 #include <utility>
 
 namespace {
@@ -30,6 +32,18 @@ std::string classify_tool_result(const std::string& r) {
         return "ditolak";
     }
     return "ok";
+}
+
+// "Kamis 2026-12-10 14:05", waktu lokal, dibulatkan ke menit.
+std::string now_line() {
+    static const char* const kHari[] = {"Minggu", "Senin", "Selasa", "Rabu",
+                                        "Kamis", "Jumat", "Sabtu"};
+    const std::time_t t = std::time(nullptr);
+    std::tm tm{};
+    localtime_r(&t, &tm);
+    char buf[32];
+    std::strftime(buf, sizeof buf, "%Y-%m-%d %H:%M", &tm);
+    return std::string(kHari[tm.tm_wday]) + " " + buf + " (waktu lokal)";
 }
 
 }  // namespace
@@ -61,6 +75,7 @@ void ChatSession::trim_history() {
 
 std::string ChatSession::build_system_prompt() {
     std::string out = cfg_.system_prompt;
+    out += "\n\nSekarang: " + now_line();
 
     // if (!tools_.empty()) {
     //     out += "\n\nTool yang tersedia:\n" + tools_.describe_all();

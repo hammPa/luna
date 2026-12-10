@@ -1,7 +1,7 @@
 {
     "active": {"provider": "mistral", "model": "mistral/ministral-3b-latest"},
     "providers": {
-        "9router": {
+        "mistral": {
             "backend": "openai",
             "base_url": "https://api.mistral.ai/v1",
             "api_key_env": "MISTRAL_API_KEY",

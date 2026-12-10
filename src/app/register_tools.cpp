@@ -57,14 +57,23 @@ void register_web_tools(ToolRegistry& registry, const Config& cfg, SearchProvide
     }
 }
 
+// Di mode Telegram pengingat bisa dibuat, dilihat, dan dibatalkan, tapi tidak dikirim ke Telegram.
+void register_reminder_tools(ToolRegistry& registry, Reminders* reminders, bool telegram_mode) {
+    if (!reminders) return;
+    registry.add(std::make_unique<SetReminderTool>(*reminders, telegram_mode));
+    registry.add(std::make_unique<ListRemindersTool>(*reminders));
+    registry.add(std::make_unique<CancelReminderTool>(*reminders));
+}
+
 }  // namespace
 
 void register_tools(ToolRegistry& registry, const Config& cfg,
                     std::unique_ptr<PathGuard>& guard, FileSink& file_sink,
-                    SearchProvider* search, bool telegram_mode) {
+                    SearchProvider* search, bool telegram_mode, Reminders* reminders) {
     register_basic_tools(registry);
     register_window_tools(registry, telegram_mode);
     register_app_tools(registry, cfg);
     register_file_tools(registry, cfg, guard, file_sink);
     register_web_tools(registry, cfg, search);
+    register_reminder_tools(registry, reminders, telegram_mode);
 }

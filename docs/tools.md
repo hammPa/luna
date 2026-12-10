@@ -28,8 +28,11 @@
 | `send_file` | Kirim 1-5 file ke pengguna. Telegram: diunggah ke chat. Terminal: hanya menunjukkan lokasi | Exfiltrate (Telegram) / Safe (terminal) | `allowed_dirs` terisi |
 | `weather` | Cuaca saat ini (suhu, terasa, kondisi, kelembapan, angin, curah hujan) dan peluang hujan 6 jam ke depan. Tanpa argumen kota memakai `default_location` | Safe | selalu |
 | `search_web` | Cari di web; hasil berupa judul, URL, dan cuplikan | Safe | blok `search` terisi dan API key ada |
+| `set_reminder` | Buat pengingat. Isi tepat salah satu: `in_minutes` (1 sampai 525600) atau `at` (`YYYY-MM-DD HH:MM`, waktu lokal). Waktu jatuh tempo ditampilkan di prompt izin | Write | selalu |
+| `list_reminders` | Daftar pengingat yang masih menunggu (id, waktu, teks) | Safe | selalu |
+| `cancel_reminder` | Batalkan satu pengingat menunggu berdasarkan id | Write | selalu |
 
-Contoh: "buka youtube cari lofi", "buat file catatan.txt isinya ...", "ganti 'Halo' jadi 'Hai' di catatan.txt", "hapus file catatan.txt", "pindah ke workspace 3", "app apa saja yang terbuka", "fokus ke kanan", "tutup jendela ini", "tutup browser", "cuaca di Pekanbaru", "cari berita terbaru tentang C++26", “buat folder laporan/2026”, “tambahkan satu baris ke catatan.txt”, “pindahkan catatan.txt ke arsip”, “cari kata pajak di catatanku”.
+Contoh: "buka youtube cari lofi", "buat file catatan.txt isinya ...", "ganti 'Halo' jadi 'Hai' di catatan.txt", "hapus file catatan.txt", "pindah ke workspace 3", "app apa saja yang terbuka", "fokus ke kanan", "tutup jendela ini", "tutup browser", "cuaca di Pekanbaru", "cari berita terbaru tentang C++26", “buat folder laporan/2026”, “tambahkan satu baris ke catatan.txt”, “pindahkan catatan.txt ke arsip”, “cari kata pajak di catatanku”, “ingatkan aku 30 menit lagi bayar listrik”.
 
 ### `close_app` atau `close_window`?
 
@@ -53,6 +56,7 @@ Batasan:
 - `move_file` hanya untuk file biasa (bukan folder) dan tidak pernah menimpa. Pemindahan lintas filesystem bisa gagal dan dilaporkan sebagai error.
 - `append_file` tidak membuat file baru; untuk itu pakai `create_file`.
 - `grep_files` hanya membaca dan dibatasi `allowed_dirs` seperti tool file lain. Satu pencarian dibatasi 50 hasil, 2000 file, dan 32 MB; symlink tidak diikuti. Untuk mencari **nama** file pakai `search_files`.
+- Pengingat hanya berbunyi selagi Luna terbuka, dan tidak pernah dikirim ke Telegram. Lihat bagian Pengingat di bawah.
 
 ## Hidup/matikan tool
 
@@ -66,14 +70,29 @@ Profil adalah nama untuk sekumpulan tool aktif, diatur lewat `profiles` dan `act
 
 Telegram memakai `active_profile` dari config saat start dan tidak bisa menggantinya. Pilihan profil lewat `/profile` tidak disimpan; saat restart Luna kembali ke `active_profile`.
 
+## Pengingat
+
+Pengingat adalah catatan berisi teks dan waktu. Saat jatuh tempo, Luna menampilkan teksnya **tanpa memanggil model**, jadi tidak memakai token. Model hanya dipakai saat membuat pengingat, untuk mengubah "besok jam 9" menjadi waktu pasti. Waktu sekarang disisipkan di system prompt tiap giliran supaya model tidak perlu memanggil `get_time`.
+
+| Antarmuka | Perilaku |
+|---|---|
+| TUI | Muncul sebagai baris `info` (`⏰ teks`), dicek sekitar tiap 1 detik |
+| CLI | Muncul sebelum prompt `>` berikutnya (CLI menunggu input, jadi tidak bisa muncul di tengah) |
+| Telegram | Bisa dibuat, dilihat, dan dibatalkan. **Tidak dikirim ke Telegram**; tampil saat Luna dibuka di TUI atau CLI |
+
+- Pengingat hanya berbunyi selagi Luna terbuka. Yang jatuh tempo saat Luna tertutup tampil saat dibuka, ditandai `(terlewat, seharusnya ...)`.
+- Batas: 100 pengingat menunggu, 365 hari ke depan, teks 300 karakter.
+- Disimpan di tabel `reminders` pada `memory_db` yang sama. `/clear` tidak menghapusnya.
+- Profil selain `["*"]` harus menambahkan ketiga tool secara manual.
+
 ## Sistem izin (permission)
 
 Semua tool lewat satu gerbang di `ToolRegistry::run`; tool tidak bisa melewatinya.
 
 | Risiko | Contoh | Perilaku default |
 |---|---|---|
-| Safe | `get_time`, `calculator`, `system_info`, `read_file`, `list_dir`, `switch_workspace`, `list_windows`, `focus_window`, `search_files`, `grep_files`, `weather`, `search_web` | Langsung jalan |
-| Write | `create_file`, `patch_file`, `create_dir`, `append_file`, `move_file` | Tanya; boleh "always" untuk sesi ini (hanya di TUI dan Cli) |
+| Safe | `get_time`, `calculator`, `system_info`, `read_file`, `list_dir`, `switch_workspace`, `list_windows`, `focus_window`, `search_files`, `grep_files`, `weather`, `search_web`, `list_reminders` | Langsung jalan |
+| Write | `create_file`, `patch_file`, `create_dir`, `append_file`, `move_file`, `set_reminder`, `cancel_reminder` | Tanya; boleh "always" untuk sesi ini (hanya di TUI dan Cli) |
 | Destructive | menimpa file, `delete_file`, `close_app`, `close_window` | Selalu tanya, **tanpa "always"** |
 | Execute | `open_url`, `open_app` | Selalu tanya, **tanpa "always"** |
 | Privileged | (belum ada tool) | Selalu tanya, tanpa "always" |

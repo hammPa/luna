@@ -8,6 +8,7 @@
 - Perlakukan token bot dan secret TOTP seperti password. Jika bocor: `/revoke` di BotFather, dan buat secret TOTP baru.
 - File yang dikirim lewat Telegram tersimpan di server Telegram (bot tidak end-to-end encrypted). Jangan kirim dokumen yang sangat sensitif.
 - Log hanya memuat metadata (ID pengirim, panjang pesan, nama tool, durasi), bukan isi percakapan. Tetap anggap `luna.log` sebagai data pribadi: jangan di-commit (`*.log` ada di `.gitignore`).
+- Teks pengingat tersimpan apa adanya di `memory.db` (tabel `reminders`), dan tidak ikut terhapus oleh `/clear`.
 - Dengan Ollama, pesan diproses di laptopmu dan tidak dikirim ke provider LLM cloud (Telegram, `search_web`, dan `weather` tetap memakai layanan masing-masing).
 - Teks dari model (termasuk hasil pencarian web) dibersihkan dari karakter kontrol sebelum ditampilkan di TUI, sehingga tidak bisa mengirim escape sequence ke terminal.
 
@@ -15,7 +16,7 @@
 
 - Hanya Linux; tool jendela hanya untuk Hyprland.
 - Backend lokal hanya lewat Ollama (HTTP).
-- Luna **reaktif**: hanya bertindak saat ada perintah. Belum ada tugas terjadwal, pengingat, atau pemicu otomatis, dan belum bisa menghubungimu duluan.
+- Luna **reaktif**: hanya bertindak saat ada perintah. Belum ada tugas terjadwal atau pemicu otomatis, dan belum bisa menghubungimu duluan. Pengingat hanya tampil di layar TUI dan CLI selagi Luna terbuka; tidak dikirim ke Telegram.
 - Belum berjalan sebagai service latar belakang.
 - `list_windows` mengirim judul jendela (termasuk judul tab browser) ke provider LLM. Pertimbangkan itu jika judulnya sensitif.
 - Pesan perantara tool tidak disimpan ke database (hanya pesan user dan jawaban akhir).

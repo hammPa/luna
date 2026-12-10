@@ -19,6 +19,8 @@ Luna melakukan long polling ke Telegram (`getUpdates`), jadi tidak butuh IP publ
 
 Jika provider LLM kena rate limit (429), Luna mencoba ulang otomatis (maks 2 kali, tunggu sampai 20 detik per percobaan), sama seperti di TUI dan CLI. Di Telegram tidak ada indikator untuk itu, dan menunggunya belum bisa dibatalkan karena tombol batal belum ada.
 
+Pengingat (`set_reminder`, `list_reminders`, `cancel_reminder`) bisa dipakai dari Telegram, tapi **tidak dikirim ke Telegram** saat jatuh tempo. Pengingatnya tersimpan di database dan tampil saat Luna dibuka di TUI atau CLI. `set_reminder` berisiko Write, jadi meminta persetujuan `y` atau `n` seperti tool Write lain.
+
 ### Reverse proxy
 
 Jika jaringan tempat Luna berjalan tidak bisa menjangkau `api.telegram.org` (beberapa hosting memblokirnya), isi `telegram_api_base_url` dengan URL proxy milikmu sendiri. Aturan:

@@ -1,5 +1,8 @@
 # Riwayat versi
 
+## 1.6.0
+Pengingat: set_reminder, list_reminders, cancel_reminder. Tampil di TUI dan CLI saat jatuh tempo tanpa memanggil model; dari Telegram hanya dikelola, tidak dikirim.
+
 ## 1.5.10
 Tool baru grep_files: mencari teks di dalam isi file workspace.
 
