@@ -1,4 +1,5 @@
 #include "auth/totp.hpp"
+#include "platform/local_time.hpp"
 
 #include "platform/process.hpp"
 #include "utils/string_utils.hpp"
@@ -32,7 +33,7 @@ bool const_eq(const std::string& a, const std::string& b) {
 TotpCodeFn make_oathtool_generator(std::string secret) {
     return [secret = std::move(secret)](std::time_t t) -> std::string {
         std::tm tm_buf{};
-        gmtime_r(&t, &tm_buf);
+        tm_buf = utc_time(t);
         char ts[40];
         if (std::strftime(ts, sizeof(ts), "%Y-%m-%d %H:%M:%S UTC", &tm_buf) == 0) {
             throw std::runtime_error("Gagal memformat waktu");

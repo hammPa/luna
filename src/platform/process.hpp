@@ -6,7 +6,7 @@
 // Versi Windows (process_win.hpp) belum ada; ditulis saat port.
 
 #ifdef _WIN32
-#error "Windows belum didukung: process_win.hpp belum dibuat."
+#include "platform/process_win.hpp"
 #else
 #include "platform/process_posix.hpp"
 #endif

@@ -3,13 +3,11 @@
 #include "tools/path_guard.hpp"  // arg_string
 #include "tools/tool.hpp"
 #include "utils/config.hpp"      // AppEntry
-#include "platform/process.hpp"
+#include "platform/app_control.hpp"
 
-#include <chrono>
 #include <map>
 #include <stdexcept>
 #include <string>
-#include <thread>
 
 class CloseAppTool : public Tool {
 public:
@@ -28,7 +26,7 @@ public:
     std::string name() const override { return "close_app"; }
 
     std::string description() const override {
-        std::string d = "Menutup SEMUA jendela satu aplikasi yang sedang berjalan dengan sopan (SIGTERM). "
+        std::string d = "Menutup SEMUA jendela satu aplikasi yang sedang berjalan dengan sopan. "
                         "Pekerjaan yang belum disimpan bisa hilang. Untuk menutup satu jendela saja "
                         "gunakan close_window. Yang bisa ditutup: ";
         bool first = true;
@@ -69,27 +67,7 @@ public:
         if (it == closable_.end()) {
             throw std::runtime_error("Aplikasi '" + n + "' tidak ada di daftar yang boleh ditutup.");
         }
-        if (!program_exists("pkill") || !program_exists("pgrep")) {
-            throw std::runtime_error("pkill atau pgrep tidak ditemukan di sistem.");
-        }
-
-        const std::string uid = std::to_string(getuid());
-        const std::string& proc = it->second;
-
-        const int rc = run_and_wait({"pkill", "-TERM", "-x", "-U", uid, proc});
-        if (rc == 1) return "Aplikasi '" + n + "' sedang tidak berjalan.";
-        if (rc != 0) throw std::runtime_error("pkill gagal (kode " + std::to_string(rc) + ").");
-
-        // Verifikasi: tunggu sampai prosesnya benar-benar hilang (maks ~1,5 detik).
-        for (int i = 0; i < 10; ++i) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(150));
-            if (run_and_wait({"pgrep", "-x", "-U", uid, proc}) == 1) {
-                return "Aplikasi '" + n + "' sudah ditutup.";
-            }
-        }
-        return "Permintaan tutup dikirim ke '" + n + "', tapi masih berjalan (mungkin menunggu "
-               "konfirmasi seperti simpan dokumen). Cek layar, atau pakai list_windows dan "
-               "close_window untuk menutup satu jendela.";
+        return app_control::close_app(n, it->second);
     }
 
 private:
