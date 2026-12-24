@@ -1,5 +1,8 @@
 # Riwayat versi
 
+## 1.6.2
+Refactor: info sistem (sysinfo) dan terminal/sinyal (terminal) dipindah ke platform/ sebagai persiapan Windows. Tanpa perubahan perilaku di Linux.
+
 ## 1.6.1
 Refactor: waktu lokal (local_time) dan urusan proses dipindah ke platform/ sebagai persiapan Windows; log "chat round" kini mencatat text_bytes. Tanpa perubahan perilaku di Linux.
 

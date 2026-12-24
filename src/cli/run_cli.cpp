@@ -7,7 +7,7 @@
 #include "utils/markdown_ansi.hpp"
 #include "memory/reminders.hpp"
 
-#include <unistd.h>
+#include "platform/terminal.hpp"
 
 #include <atomic>
 #include <csignal>
@@ -42,11 +42,7 @@ int run_cli(const LLMBackend& backend, const Config& cfg,
     session.set_tool_event([](const ToolEvent& e) {
         std::cout << "\x1b[2m" << format_tool_event(e) << "\x1b[0m\n" << std::flush;
     });
-    struct sigaction sa {};
-    sa.sa_handler = on_sigint;
-    sigemptyset(&sa.sa_mask);
-    sa.sa_flags = 0;                  // tanpa SA_RESTART
-    sigaction(SIGINT, &sa, nullptr);
+    install_sigint_handler(on_sigint);
 
     std::string line;
     while (true) {
@@ -72,7 +68,7 @@ int run_cli(const LLMBackend& backend, const Config& cfg,
         try {
             // std::cout << session.send(line) << "\n\n";
             const std::string reply = session.send(line);
-            std::cout << (isatty(STDOUT_FILENO) ? md::to_ansi(reply) : reply) << "\n";
+            std::cout << (stdout_is_tty() ? md::to_ansi(reply) : reply) << "\n";
             std::cout << "\x1b[2m[" << ctx_fmt::summary(session.ctx_used(), session.ctx_max(),
                                                         session.ctx_estimated())
                       << "]\x1b[0m\n\n";

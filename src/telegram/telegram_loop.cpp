@@ -3,7 +3,8 @@
 #include "app/commands.hpp"
 #include "telegram/telegram_client.hpp"
 
-#include <unistd.h>
+#include <chrono>
+#include <thread>
 
 #include <algorithm>
 #include <cstdlib>
@@ -87,7 +88,7 @@ void run_telegram(const Config& cfg, ChatSession& session, Memory& memory,
                 poll_failing = true;
                 logger::warn("telegram", std::string("polling gagal: ") + e.what());
             }
-            sleep(5);
+            std::this_thread::sleep_for(std::chrono::seconds(5));
             continue;
         }
 

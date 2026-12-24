@@ -24,7 +24,7 @@
 
 #include "app/register_tools.hpp"
 
-#include <unistd.h>
+#include "platform/terminal.hpp"
 
 #include <cstring>
 #include <iostream>
@@ -166,7 +166,7 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    if (mode == Mode::Tui && (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO))) {
+    if (mode == Mode::Tui && (!stdin_is_tty() || !stdout_is_tty())) {
         std::cerr << "TUI butuh terminal interaktif. Pakai --cli untuk input dari pipe.\n";
         return 1;
     }
