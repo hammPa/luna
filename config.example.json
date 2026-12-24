@@ -44,10 +44,10 @@
     "active_profile": "umum",
     "profiles": {
         "umum":    ["*"],
-        "file":    ["get_time", "list_dir", "read_file", "create_file", "patch_file", "send_file",
+        "file":    ["list_dir", "read_file", "create_file", "patch_file", "send_file",
                     "create_dir", "append_file", "move_file"],
-        "system":  ["calculator", "system_info", "list_dir", "read_file", "create_file", "patch_file", "send_file",
-                    "create_dir", "append_file", "move_file"],
+        "system":  ["get_time", "calculator", "system_info", "list_dir", "read_file", "create_file", "patch_file", "send_file",
+                    "create_dir", "append_file", "move_file", "set_reminder", "list_reminders", "cancel_reminder"],
         "jendela": ["list_windows", "focus_window", "switch_workspace", "close_window"]
     },
 

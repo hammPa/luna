@@ -1,8 +1,8 @@
 #pragma once
 
 #include "tools/path_guard.hpp"   // arg_string
-#include "utils/process_utils.hpp"
 #include "tools/tool.hpp"
+#include "platform/process.hpp"
 
 class OpenUrlTool : public Tool {
 public:

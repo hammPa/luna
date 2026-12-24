@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tools/tool.hpp"
+#include "platform/local_time.hpp"
 
 #include <ctime>
 
@@ -26,8 +27,7 @@ public:
 
     std::string execute(const nlohmann::json& /*args*/) override {
         std::time_t now = std::time(nullptr);
-        std::tm tm_buf{};
-        localtime_r(&now, &tm_buf);  // versi thread-safe (POSIX/Linux)
+        const std::tm tm_buf = local_time(now);
 
         char buf[64];
         if (std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", &tm_buf) == 0) {

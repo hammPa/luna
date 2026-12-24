@@ -6,6 +6,8 @@
 
 #include <SQLiteCpp/SQLiteCpp.h>
 
+#include "platform/local_time.hpp"
+
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -29,8 +31,7 @@ inline std::int64_t reminder_now() {
 // Waktu lokal: "HH:MM" atau "YYYY-MM-DD HH:MM".
 inline std::string reminder_local(std::int64_t t, bool with_date) {
     const std::time_t tt = static_cast<std::time_t>(t);
-    std::tm tm{};
-    localtime_r(&tt, &tm);
+    const std::tm tm = local_time(tt);
     char buf[32];
     std::strftime(buf, sizeof buf, with_date ? "%Y-%m-%d %H:%M" : "%H:%M", &tm);
     return buf;

@@ -2,6 +2,7 @@
 #include "utils/log.hpp"
 #include "utils/ctx_format.hpp"
 #include "utils/cancel.hpp"
+#include "platform/local_time.hpp"
 
 #include <chrono>
 #include <ctime>
@@ -39,8 +40,7 @@ std::string now_line() {
     static const char* const kHari[] = {"Minggu", "Senin", "Selasa", "Rabu",
                                         "Kamis", "Jumat", "Sabtu"};
     const std::time_t t = std::time(nullptr);
-    std::tm tm{};
-    localtime_r(&t, &tm);
+    const std::tm tm = local_time(t);
     char buf[32];
     std::strftime(buf, sizeof buf, "%Y-%m-%d %H:%M", &tm);
     return std::string(kHari[tm.tm_wday]) + " " + buf + " (waktu lokal)";
@@ -130,7 +130,8 @@ std::string ChatSession::send(const std::string& user_text) {
                                 std::chrono::steady_clock::now() - t0).count();
             logger::info("llm", "chat round=" + std::to_string(round) +
                                 " ms=" + std::to_string(ms) +
-                                " tool_calls=" + std::to_string(r.toolcalls.size()));
+                                " tool_calls=" + std::to_string(r.toolcalls.size()) +
+                                " text_bytes=" + std::to_string(r.text.size()));
         
             if (cancel_) throw CancelledError();   // balasan datang tepat saat batal: buang
 

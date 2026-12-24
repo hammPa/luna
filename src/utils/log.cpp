@@ -1,4 +1,5 @@
 #include "utils/log.hpp"
+#include "platform/local_time.hpp"
 
 #include <ctime>
 #include <filesystem>
@@ -46,8 +47,7 @@ const char* label(LogLevel l) {
 
 std::string timestamp() {
     std::time_t t = std::time(nullptr);
-    std::tm tm{};
-    localtime_r(&t, &tm);
+    const std::tm tm = local_time(t);
     char buf[32];
     std::strftime(buf, sizeof buf, "%Y-%m-%d %H:%M:%S", &tm);
     return buf;

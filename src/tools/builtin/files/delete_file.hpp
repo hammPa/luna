@@ -2,6 +2,7 @@
 
 #include "tools/path_guard.hpp"
 #include "tools/tool.hpp"
+#include "platform/local_time.hpp"
 
 #include <ctime>
 #include <filesystem>
@@ -81,8 +82,7 @@ public:
 private:
     static std::string timestamp() {
         std::time_t now = std::time(nullptr);
-        std::tm tm_buf{};
-        localtime_r(&now, &tm_buf);
+        const std::tm tm_buf = local_time(now);
         char buf[32];
         if (std::strftime(buf, sizeof(buf), "%Y%m%d-%H%M%S", &tm_buf) == 0) return "waktu";
         return buf;

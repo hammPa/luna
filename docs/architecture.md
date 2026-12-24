@@ -26,11 +26,12 @@ luna/
     │       └── web/      weather, search_web
     ├── telegram/           client, prompter, loop, file_sink, telegram_format
     ├── auth/               TotpVerifier
+    ├── platform/           local_time (waktu lokal), process (pemilih implementasi proses per OS), process_posix
     ├── tui/                tui_app, tui_prompter
     │   ├── core/         tui_state, tui_events, tui_view
     │   ├── render/       tui_render, tui_markdown, tui_wrap, tui_utf8, tui_text, theme
     │   └── input/        slash_menu, clipboard, input_history, copy_command
-    └── utils/              http (post, post_multipart, get), config, log, string_utils, process_utils, format_utils, ctx_format, markdown, markdown_ansi, cancel
+    └── utils/              http (post, post_multipart, get), config, log, string_utils, format_utils, ctx_format, markdown, markdown_ansi, cancel
         └── config/       reject_old, apps, profiles, telegram, providers, search, misc (header per bagian load_config)
 ```
 
@@ -80,3 +81,15 @@ Status diturunkan dari teks hasil tool karena `ToolRegistry::run` hanya mengemba
 - Pemeriksa ada di UI, bukan di inti: `ticker` TUI memeriksa sekitar tiap 1 detik dan menaruh baris `info`; CLI memeriksa sebelum tiap prompt. Tidak ada pemanggilan model.
 - Mode Telegram mendaftarkan tool tanpa pembunyi, dengan catatan di deskripsi dan hasil `set_reminder` agar model tidak menjanjikan notifikasi.
 - Jam sekarang disisipkan di system prompt tiap giliran (`now_line` di `chat_session.cpp`), sehingga model bisa menghitung "besok jam 9" tanpa memanggil `get_time`.
+
+
+
+## Lapisan platform
+
+`platform/` menampung kode yang berbeda antar-OS, supaya sisa kode tidak memakai API POSIX secara langsung.
+
+- `local_time.hpp`: `local_time(time_t)` mengembalikan `std::tm` waktu lokal yang aman antar-thread. Satu-satunya tempat yang tahu beda `localtime_r` (POSIX) dan `localtime_s` (Windows).
+- `process.hpp`: satu-satunya tempat yang memilih implementasi proses per OS. Antarmukanya `spawn_detached`, `program_exists`, `run_and_wait`, `run_capture`, dan `CaptureResult`. Semuanya berbasis argv (`std::vector<std::string>`), tanpa shell.
+- `process_posix.hpp`: implementasi Linux (`fork`, `execvp`, `waitpid`, `pipe`, `dup2`).
+
+Versi Windows belum ada. `process.hpp` sengaja berhenti dengan `#error` di cabang `_WIN32` sampai `process_win.hpp` ditulis. Implementasi Windows nanti harus menggabungkan dan melakukan quoting argv di dalamnya, supaya pemanggil tidak berubah dan aturan "tanpa shell" tetap berlaku. Kode POSIX baru ditaruh di sini, bukan di tool atau `main.cpp`. `system_info.hpp`, `run_cli.cpp`, `PathGuard`, dan TOTP belum dipisah dan masih spesifik Linux.
