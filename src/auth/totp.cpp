@@ -1,7 +1,5 @@
 #include "auth/totp.hpp"
-
-#include "platform/process.hpp"
-#include "utils/string_utils.hpp"
+#include "platform/totp_code.hpp"
 
 #include <cctype>
 #include <stdexcept>
@@ -31,18 +29,7 @@ bool const_eq(const std::string& a, const std::string& b) {
 
 TotpCodeFn make_oathtool_generator(std::string secret) {
     return [secret = std::move(secret)](std::time_t t) -> std::string {
-        std::tm tm_buf{};
-        gmtime_r(&t, &tm_buf);
-        char ts[40];
-        if (std::strftime(ts, sizeof(ts), "%Y-%m-%d %H:%M:%S UTC", &tm_buf) == 0) {
-            throw std::runtime_error("Gagal memformat waktu");
-        }
-        CaptureResult r = run_capture({"oathtool", "--totp", "-b", "--now", ts, "-"},
-                                      secret + "\n");
-        if (r.exit_code != 0) {
-            throw std::runtime_error("oathtool gagal (kode " + std::to_string(r.exit_code) + ")");
-        }
-        std::string code = trim(r.out);
+        const std::string code = totp_code(secret, t);
         if (!is_six_digits(code)) throw std::runtime_error("Keluaran oathtool tidak valid");
         return code;
     };

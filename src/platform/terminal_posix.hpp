@@ -18,3 +18,5 @@ inline void install_sigint_handler(void (*handler)(int)) {
     sa.sa_flags = 0;                  // tanpa SA_RESTART
     sigaction(SIGINT, &sa, nullptr);
 }
+
+inline void init_terminal() {}   // Linux: tidak perlu apa-apa

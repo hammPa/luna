@@ -159,6 +159,7 @@ bool start_app(App& app, const std::string& config_path, Mode mode) {
 }
 
 int main(int argc, char** argv) {
+    init_terminal();
     const std::string config_path = (argc > 1) ? argv[1] : "config.json";
 
     Mode mode = Mode::Tui;

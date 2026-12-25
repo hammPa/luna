@@ -2,7 +2,10 @@
 
 #include "tools/path_guard.hpp"   // arg_string
 #include "tools/tool.hpp"
-#include "platform/process.hpp"
+#include "platform/app_control.hpp"
+
+#include <stdexcept>
+#include <string>
 
 class OpenUrlTool : public Tool {
 public:
@@ -33,11 +36,7 @@ public:
     std::string execute(const nlohmann::json& args) override {
         const std::string url = arg_string(args, "url", "");
         validate(url);
-        if (!program_exists("xdg-open")) {
-            throw std::runtime_error("xdg-open tidak ditemukan di sistem.");
-        }
-        spawn_detached({"xdg-open", url});
-        return "Berhasil membuka " + url + " di browser.";
+        return app_control::open_url(url);
     }
 
 private:

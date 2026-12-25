@@ -26,7 +26,7 @@ luna/
     │       └── web/      weather, search_web
     ├── telegram/           client, prompter, loop, file_sink, telegram_format
     ├── auth/               TotpVerifier
-    ├── platform/           local_time, process (+ process_posix), sysinfo (+ sysinfo_posix), terminal (+ terminal_posix)
+    ├── platform/           local_time, process, sysinfo, terminal, null_device, app_control, totp_code, path_rules (masing-masing dengan varian _posix dan _win)
     ├── tui/                tui_app, tui_prompter
     │   ├── core/         tui_state, tui_events, tui_view
     │   ├── render/       tui_render, tui_markdown, tui_wrap, tui_utf8, tui_text, theme
@@ -86,11 +86,15 @@ Status diturunkan dari teks hasil tool karena `ToolRegistry::run` hanya mengemba
 
 ## Lapisan platform
 
-`platform/` menampung kode yang berbeda antar-OS, supaya sisa kode tidak memakai API POSIX secara langsung.
+`platform/` menampung kode yang berbeda antar-OS, supaya sisa kode tidak memakai API POSIX atau Win32 secara langsung. Pola tiap bagian sama: satu header pemilih (`#ifdef _WIN32`) yang memuat `*_posix.hpp` atau `*_win.hpp`. Pemanggil hanya meng-include header pemilih.
 
-- `local_time.hpp`: `local_time(time_t)` mengembalikan `std::tm` waktu lokal yang aman antar-thread. Satu-satunya tempat yang tahu beda `localtime_r` (POSIX) dan `localtime_s` (Windows).
-- `process.hpp`: pemilih implementasi proses per OS. Antarmukanya `spawn_detached`, `program_exists`, `run_and_wait`, `run_capture`, dan `CaptureResult`. Semuanya berbasis argv (`std::vector<std::string>`), tanpa shell. Implementasi Linux ada di `process_posix.hpp`.
-- `sysinfo.hpp`: data mentah info sistem (`sysinfo::Memory`, `Load`, `Disk`, `Battery`, `Uptime`) dan pemilih implementasi. Pengambil data Linux (`/proc`, `/sys`, `statvfs`) ada di `sysinfo_posix.hpp`. Tool `system_info` hanya memvalidasi argumen dan memformat teks.
-- `terminal.hpp`: `stdin_is_tty()`, `stdout_is_tty()`, dan `install_sigint_handler(handler)`. Versi Linux (`terminal_posix.hpp`) memakai `sigaction` tanpa `SA_RESTART`, supaya Ctrl+C memutus panggilan yang sedang memblok.
+- `local_time.hpp`: `local_time(time_t)` dan `utc_time(time_t)` mengembalikan `std::tm` yang aman antar-thread (`localtime_r`/`gmtime_r` di POSIX, `localtime_s`/`gmtime_s` di Windows).
+- `process.hpp`: `spawn_detached`, `program_exists`, `run_and_wait`, `run_capture`, dan `CaptureResult`. Semuanya berbasis argv (`std::vector<std::string>`), tanpa shell. Windows memakai `CreateProcessW`; argv digabung dengan aturan quoting `CommandLineToArgvW` di dalam `process_win.hpp`, dan folder kerja tidak dicari lebih dulu untuk `.exe`.
+- `sysinfo.hpp`: data mentah info sistem (`sysinfo::Memory`, `Load`, `Disk`, `Battery`, `Uptime`). Tool `system_info` hanya memvalidasi dan memformat. Windows tidak punya load average, jadi baris CPU menampilkan "beban tidak terbaca".
+- `terminal.hpp`: `stdin_is_tty()`, `stdout_is_tty()`, `install_sigint_handler()`, `init_terminal()`. Linux memakai `sigaction` tanpa `SA_RESTART`. Windows mengaktifkan konsol UTF-8 dan mode VT, dan memakai `std::signal`.
+- `null_device.hpp`: `kNullDevice` (`/dev/null` atau `NUL`).
+- `app_control.hpp`: `close_app` dan `open_url` per OS. Linux: `pkill`/`pgrep` dan `xdg-open`. Windows: `taskkill` (tanpa `/F`, `.exe` ditambahkan otomatis) dan `ShellExecuteW`.
+- `totp_code.hpp`: `totp_code(secret, waktu)`. Linux memanggil `oathtool`. Windows memakai HMAC-SHA1 dari BCrypt bawaan Windows, dengan decode base32 dan pemotongan 6 digit yang ditulis sendiri.
+- `path_rules.hpp`: aturan path tambahan untuk `PathGuard`. Windows menolak nama perangkat (`CON`, `NUL`, `COM1`, dan sebagainya), alternate data stream, path UNC, serta titik atau spasi di ujung nama, dan membandingkan komponen tanpa peka huruf besar-kecil. Linux tidak menambah aturan.
 
-Versi Windows belum ada. Setiap pemilih berhenti dengan `#error` di cabang `_WIN32` sampai file `*_win.hpp`-nya ditulis. Implementasi Windows nanti harus menjaga antarmuka yang sama (untuk proses: menggabungkan dan quoting argv di dalamnya, supaya aturan "tanpa shell" tetap berlaku). Kode POSIX baru ditaruh di sini, bukan di tool atau `main.cpp`. `PathGuard`, TOTP (`oathtool`), dan tool aplikasi/URL belum dipisah dan masih spesifik Linux.
+Kode khusus OS baru ditaruh di sini, bukan di tool atau `main.cpp`. Tool Hyprland hanya terdaftar bila `HYPRLAND_INSTANCE_SIGNATURE` ada, jadi otomatis tidak aktif di Windows. Cara membangun di Windows ada di `docs/windows.md`.

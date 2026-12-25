@@ -21,7 +21,7 @@ struct Uptime  { bool ok = false; double secs = 0; };
 //   Memory read_memory();  Load read_load();  Disk read_disk();
 //   std::vector<Battery> read_batteries();  Uptime read_uptime();
 #ifdef _WIN32
-#error "Windows belum didukung: sysinfo_win.hpp belum dibuat."
+#include "platform/sysinfo_win.hpp"
 #else
 #include "platform/sysinfo_posix.hpp"
 #endif

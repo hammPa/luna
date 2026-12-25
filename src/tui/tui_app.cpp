@@ -22,6 +22,7 @@
 #include <iostream>
 #include <thread>
 #include <cstdint>
+#include "platform/null_device.hpp"
 
 using namespace ftxui;
 
@@ -29,7 +30,7 @@ int run_tui(ChatSession& session, Memory& memory, TuiPrompter& prompter,
             const std::string& status, ToolRegistry& tools, int history_max,
             ModelSwitcher* models, Reminders* reminders) {
     // Semua penulis std::cerr (peringatan di mana pun) tidak boleh merusak layar.
-    std::ofstream devnull("/dev/null");
+    std::ofstream devnull(kNullDevice);
     std::streambuf* old_err = std::cerr.rdbuf(devnull.rdbuf());
 
     auto screen = ScreenInteractive::Fullscreen();

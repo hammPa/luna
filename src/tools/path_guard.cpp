@@ -1,4 +1,5 @@
 #include "tools/path_guard.hpp"
+#include "platform/path_rules.hpp"
 
 #include <stdexcept>
 
@@ -30,7 +31,7 @@ bool PathGuard::is_inside(const fs::path& p) const {
         auto bi = base.begin();
         auto pi = p.begin();
         for (; bi != base.end() && pi != p.end(); ++bi, ++pi) {
-            if (*bi != *pi) break;
+            if (!pathrules::component_equal(*bi, *pi)) break;
         }
         if (bi == base.end()) return true;  // semua komponen base cocok
     }
@@ -44,6 +45,10 @@ fs::path PathGuard::resolve(const std::string& user_path) const {
     }
     if (user_path.find('\0') != std::string::npos) {
         throw std::runtime_error("Path mengandung karakter tidak valid.");
+    }
+
+    if (const auto why = pathrules::unsafe_reason(user_path)) { // dilinux ini kosong
+        throw std::runtime_error("Path ditolak: " + *why + ".");
     }
 
     fs::path p(user_path);
