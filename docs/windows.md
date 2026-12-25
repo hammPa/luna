@@ -59,6 +59,14 @@ Variabel lingkungan (PowerShell, hanya sesi ini): `$env:NINE_ROUTER_API_KEY="...
 - `apps`: `run` berisi nama program (mis. `notepad`). `process` boleh ditulis tanpa `.exe`.
 - Tool Hyprland tidak terdaftar di Windows.
 
+## Doctor
+
+```
+.\luna.exe doctor ..\config.json
+```
+
+Daftar aplikasi diambil dari Start Menu. Aplikasi Microsoft Store dan pintasan yang membawa argumen tidak ditampilkan.
+
 ## Yang berbeda dari Linux
 
 - `system_info`: beban CPU tidak tersedia.

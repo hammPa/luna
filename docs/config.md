@@ -10,6 +10,7 @@
 | `TAVILY_API_KEY` | API key pencarian web (opsional; nama bisa diubah lewat `search.api_key_env`) |
 
 Tambahkan ke `~/.zshrc` atau `~/.bashrc`, lalu `source`.
+Cek mana yang sudah atau belum diset: `./luna doctor ../config.json`.
 
 ## `config.json`
 
@@ -48,7 +49,7 @@ Tambahkan ke `~/.zshrc` atau `~/.bashrc`, lalu `source`.
         "destructive": "ask",
         "execute": "ask",
         "privileged": "ask",
-        "exfiltrate": "ask",
+        "exfiltrate": "ask"
     },
 
     "apps": {
@@ -81,7 +82,7 @@ Tambahkan ke `~/.zshrc` atau `~/.bashrc`, lalu `source`.
     "log_file": "/home/USER/luna-data/luna.log",
     "log_level": "info",
     "log_max_kb": 1024,
-    "input_history_max": 100,
+    "input_history_max": 100
 }
 ```
 
@@ -94,7 +95,7 @@ Tambahkan ke `~/.zshrc` atau `~/.bashrc`, lalu `source`.
 | `memory_db` | Path file SQLite. Relatif terhadap folder tempat Luna dijalankan, jadi pakai path absolut agar konsisten |
 | `allowed_dirs` | Folder yang boleh disentuh tool file. Entri pertama = workspace utama. **Kosong = tool file tidak aktif.** Pakai path lengkap (`~` tidak diperluas) |
 | `permissions` | Kebijakan per tingkat risiko: `allow`, `ask`, `deny` |
-| `apps` | Allowlist aplikasi untuk `open_app` dan `close_app`. `run` = program untuk membuka, `process` = nama proses untuk menutup (tanpa `process` = tidak bisa ditutup). Tanpa spasi/argumen |
+| `apps` | Allowlist aplikasi untuk `open_app` dan `close_app`. `run` = program untuk membuka, `process` = nama proses untuk menutup (tanpa `process` = tidak bisa ditutup). Tanpa argumen; spasi hanya boleh di path absolut. Bisa ditambah lewat `luna doctor config.json` (nama proses yang diusulkan hanya tebakan) |
 | `active_profile` | Profil tool yang aktif saat start. Kosong = semua tool aktif. Harus ada di `profiles`, kalau tidak Luna gagal start |
 | `profiles` | Nama profil → daftar nama tool yang aktif. `"*"` = semua tool. Nama yang tidak terdaftar (mis. tool Hyprland di luar Hyprland) dilewati dan dicatat WARN di log. Tanpa blok ini semua tool aktif |
 | `telegram_allowed_users` | User ID numerik yang boleh memakai bot. **Kosong = mode Telegram menolak start** |

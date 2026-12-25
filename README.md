@@ -2,7 +2,7 @@
 
 Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmuka TUI. Luna bisa ngobrol, mengingat hal tentangmu, menjalankan tool (file, aplikasi, URL, workspace dan jendela desktop, kirim file), dan bisa dikendalikan dari HP lewat bot Telegram, dengan sistem izin berlapis supaya aksi berbahaya tidak jalan sembarangan.
 
-**Versi saat ini: 1.6.3**
+**Versi saat ini: 1.6.4**
 
 [Riwayat versi](CHANGELOG.md)
 
@@ -28,10 +28,11 @@ Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmu
 - **Aktivitas tool di layar**: selama tool berjalan, baris `luna` menampilkan "menjalankan nama_tool...". Setelah selesai, satu baris `info` mencatat hasilnya (`✓ nama · N ms`, `✗ nama · gagal`, atau `✗ nama · ditolak`) di TUI dan CLI.
 - **Cari isi file**: `grep_files` mencari teks di dalam isi file workspace dan subfolder (teks biasa, bukan regex). Hanya membaca, dan melewati file biner, symlink, serta file rahasia.
 - **Pengingat**: `set_reminder`, `list_reminders`, `cancel_reminder`. Saat jatuh tempo, teksnya tampil di layar TUI dan CLI tanpa memanggil model. Dari Telegram, pengingat bisa dibuat, dilihat, dan dibatalkan, tapi tidak dikirim ke Telegram. Hanya berbunyi selagi Luna terbuka.
+- **Doctor**: `luna doctor config.json` menampilkan API key yang sudah atau belum diset (nilainya tidak dicetak) dan menambah aplikasi ke `apps` lewat wizard.
 
 ## Prasyarat
 
-Sistem: **Linux** (memakai `fork`, `execvp`, `xdg-open`, `pkill`, `localtime_r`).
+Sistem: **Linux** (utama) atau **Windows** dengan MinGW-w64, lihat [docs/windows.md](docs/windows.md). Tabel di bawah untuk Linux.
 
 | Kebutuhan | Keterangan |
 |---|---|
@@ -52,6 +53,15 @@ Program pendukung (opsional; tool terkait hanya aktif jika programnya ada):
 | `oathtool` | TOTP (`sudo apt install oathtool`) |
 
 Opsional: akun penyedia pencarian (saat ini Tavily) agar `search_web` aktif. `weather` tidak butuh akun.
+
+## Spesifikasi minimal
+
+| | |
+|---|---|
+| OS | Linux, atau Windows (diuji di Windows 11) |
+| RAM untuk Luna | sekitar 15 MB (diukur di Linux), di luar model |
+| Model cloud | koneksi internet |
+| Model lokal 3-4B (Ollama) | disarankan RAM 8 GB |
 
 ## Build
 
@@ -92,6 +102,8 @@ Dari folder `build/`:
 
 Argumen pertama adalah path config (default `config.json`). Argumen kedua opsional: `--cli` atau `--telegram`; argumen lain ditolak. TUI butuh terminal interaktif; untuk pipe pakai `--cli`, mis. `echo "halo" | ./luna ../config.json --cli`.
 
+Pengecualian: `./luna doctor ../config.json` menjalankan pemeriksaan dan wizard, lalu keluar. Config lama dicadangkan ke `config.json.bak`; jalankan ulang Luna setelah menyimpan.
+
 ## Dokumentasi
 
 - [Konfigurasi](docs/config.md) dan [Ollama (model lokal)](docs/ollama.md)
@@ -127,6 +139,8 @@ Argumen pertama adalah path config (default `config.json`). Argumen kedua opsion
 - [x] TUI dan CLI: aktivitas tool di layar
 - [x] `grep_files` (cari isi file)
 - [x] Pengingat (tampil di TUI dan CLI; Telegram hanya mengelola)
+- [x] Windows (MinGW-w64)
+- [x] `doctor` (cek API key dan wizard tambah aplikasi)
 - [ ] Tool tambahan: kontrol volume dan media
 - [ ] `fetch_url` (baca isi halaman, dengan pengaman SSRF)
 - [ ] TUI: seleksi mouse otomatis.

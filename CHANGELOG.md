@@ -1,5 +1,8 @@
 # Riwayat versi
 
+## 1.6.4
+Perintah `doctor` untuk memeriksa API key yang sudah diset dan menambah aplikasi ke config lewat wizard.
+
 ## 1.6.3
 Windows: Luna dapat dibangun dengan MinGW-w64 dan dijalankan di CLI, TUI, dan Telegram. Lapisan platform/ kini mencakup proses (CreateProcessW), terminal, info sistem, kontrol aplikasi, TOTP (BCrypt), dan aturan path Windows. Perilaku di Linux tidak berubah.
 

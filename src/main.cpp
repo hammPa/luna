@@ -25,6 +25,7 @@
 #include "app/register_tools.hpp"
 
 #include "platform/terminal.hpp"
+#include "app/doctor.hpp"
 
 #include <cstring>
 #include <iostream>
@@ -161,6 +162,15 @@ bool start_app(App& app, const std::string& config_path, Mode mode) {
 int main(int argc, char** argv) {
     init_terminal();
     const std::string config_path = (argc > 1) ? argv[1] : "config.json";
+
+    // Perintah sekali jalan, bukan mode: luna doctor [config.json]
+    if (argc > 1 && std::strcmp(argv[1], "doctor") == 0) {
+        if (argc > 3) {
+            std::cerr << "Pakai: luna doctor [config.json]\n";
+            return 1;
+        }
+        return run_doctor(argc > 2 ? argv[2] : "");
+    }
 
     Mode mode = Mode::Tui;
     if(!parse_mode(argc, argv, mode)) { // jika false berarti 0, negasi menjadi true, jadi akan selesai dengan return 1

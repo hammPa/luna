@@ -52,6 +52,7 @@ add_executable(luna
     src/tui/render/tui_wrap.cpp
     src/tui/input/input_history.cpp
     src/tui/input/copy_command.cpp
+    src/app/doctor.cpp
 )
 
 target_include_directories(luna PRIVATE
@@ -80,4 +81,12 @@ endif()
 
 if(WIN32)
     target_link_libraries(luna PRIVATE bcrypt)
+endif()
+
+
+
+option(LUNA_BUILD_TESTS "Build tes Luna" OFF)
+if(LUNA_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
 endif()
