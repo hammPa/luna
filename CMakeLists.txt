@@ -77,3 +77,7 @@ if(MSVC)
 else()
     target_compile_options(luna PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+if(WIN32)
+    target_link_libraries(luna PRIVATE bcrypt)
+endif()

@@ -5,6 +5,7 @@
 // close_app melempar "belum didukung" sampai CreateProcessW ditulis.
 
 #include "platform/process.hpp"
+#include <shellapi.h>
 
 #include <stdexcept>
 #include <string>
@@ -23,6 +24,18 @@ inline std::string close_app(const std::string& app_name, const std::string& pro
         throw std::runtime_error("taskkill gagal (kode " + std::to_string(rc) + ").");
     }
     return "Permintaan tutup dikirim ke '" + app_name + "'.";
+}
+
+inline std::string open_url(const std::string& url) {
+    // ShellExecuteW, bukan cmd /c start: tanpa shell, jadi & dan ^ di URL aman.
+    const std::wstring wurl = winproc::to_wide(url);
+    const HINSTANCE r = ShellExecuteW(nullptr, L"open", wurl.c_str(),
+                                      nullptr, nullptr, SW_SHOWNORMAL);
+    if (reinterpret_cast<INT_PTR>(r) <= 32) {
+        throw std::runtime_error("Gagal membuka URL (kode " +
+                                 std::to_string(reinterpret_cast<INT_PTR>(r)) + ").");
+    }
+    return "Berhasil membuka " + url + " di browser.";
 }
 
 }  // namespace app_control

@@ -21,3 +21,5 @@ dashboard/
 *.log
 *.log.1
 data/
+
+* text=auto eol=lf

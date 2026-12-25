@@ -1,5 +1,8 @@
 # Riwayat versi
 
+## 1.6.3
+Windows: Luna dapat dibangun dengan MinGW-w64 dan dijalankan di CLI, TUI, dan Telegram. Lapisan platform/ kini mencakup proses (CreateProcessW), terminal, info sistem, kontrol aplikasi, TOTP (BCrypt), dan aturan path Windows. Perilaku di Linux tidak berubah.
+
 ## 1.6.2
 Refactor: info sistem (sysinfo) dan terminal/sinyal (terminal) dipindah ke platform/ sebagai persiapan Windows. Tanpa perubahan perilaku di Linux.
 

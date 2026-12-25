@@ -2,7 +2,7 @@
 
 Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmuka TUI. Luna bisa ngobrol, mengingat hal tentangmu, menjalankan tool (file, aplikasi, URL, workspace dan jendela desktop, kirim file), dan bisa dikendalikan dari HP lewat bot Telegram, dengan sistem izin berlapis supaya aksi berbahaya tidak jalan sembarangan.
 
-**Versi saat ini: 1.6.2**
+**Versi saat ini: 1.6.3**
 
 [Riwayat versi](CHANGELOG.md)
 
@@ -102,6 +102,7 @@ Argumen pertama adalah path config (default `config.json`). Argumen kedua opsion
 - [Arsitektur dan cara menambah tool/backend](docs/architecture.md)
 - [Keamanan, privasi, keterbatasan](docs/security.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [Windows](docs/windows.md).
 
 ## Roadmap
 

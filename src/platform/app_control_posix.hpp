@@ -38,4 +38,12 @@ inline std::string close_app(const std::string& app_name, const std::string& pro
            "close_window untuk menutup satu jendela.";
 }
 
+inline std::string open_url(const std::string& url) {
+    if (!program_exists("xdg-open")) {
+        throw std::runtime_error("xdg-open tidak ditemukan di sistem.");
+    }
+    spawn_detached({"xdg-open", url});
+    return "Berhasil membuka " + url + " di browser.";
+}
+
 }  // namespace app_control
