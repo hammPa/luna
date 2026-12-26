@@ -1,5 +1,8 @@
 # Riwayat versi
 
+## 1.6.5
+Folder config dan data default, serta perbaikan jawaban kosong dan tool yang diulang.
+
 ## 1.6.4
 Perintah `doctor` untuk memeriksa API key yang sudah diset dan menambah aplikasi ke config lewat wizard.
 

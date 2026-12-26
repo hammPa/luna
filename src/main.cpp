@@ -25,9 +25,10 @@
 #include "app/register_tools.hpp"
 
 #include "platform/terminal.hpp"
+#include "platform/paths.hpp"
 #include "app/doctor.hpp"
 
-#include <cstring>
+#include <filesystem>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -36,18 +37,21 @@
 
 enum class Mode { Tui, Cli, Telegram };
 
+const char* const kUsage =
+    "\nPakai: luna [config.json] [--cli | --telegram]\n"
+    "       luna doctor [config.json]\n";
+
 // Mengisi `mode` dari argumen. false = argumen tidak dikenal (pesan sudah dicetak).
-bool parse_mode(int argc, char** argv, Mode& mode) {
-    if (argc > 2) {
-        if (std::strcmp(argv[2], "--telegram") == 0) {
-            mode = Mode::Telegram;
-        } else if (std::strcmp(argv[2], "--cli") == 0) {
-            mode = Mode::Cli;
-        } else {
-            std::cerr << "Argumen tidak dikenal: " << argv[2]
-                      << "\nPakai: luna [config.json] [--cli | --telegram]\n";
-            return false;
-        }
+bool parse_mode(const std::vector<std::string>& args, Mode& mode) {
+    if (args.empty()) return true;
+    if (args.size() == 1 && args[0] == "--telegram") {
+        mode = Mode::Telegram;
+    } else if (args.size() == 1 && args[0] == "--cli"){
+        mode = Mode::Cli;
+    } else {
+        std::cerr << "Argumen tidak dikenal: " << args[0]
+                  << kUsage;
+        return false;
     }
     return true;
 }
@@ -161,19 +165,43 @@ bool start_app(App& app, const std::string& config_path, Mode mode) {
 
 int main(int argc, char** argv) {
     init_terminal();
-    const std::string config_path = (argc > 1) ? argv[1] : "config.json";
+    std::vector<std::string> args(argv + 1, argv + argc);
 
     // Perintah sekali jalan, bukan mode: luna doctor [config.json]
-    if (argc > 1 && std::strcmp(argv[1], "doctor") == 0) {
-        if (argc > 3) {
-            std::cerr << "Pakai: luna doctor [config.json]\n";
+    const bool doctor = !args.empty() && args[0] == "doctor";
+    if (doctor) args.erase(args.begin());
+
+    // Path config: dari argumen, kalau tidak ada dari folder default.
+    std::string config_path;
+    if (!args.empty() && args[0].rfind('-', 0) != 0) {
+        config_path = args[0];
+        args.erase(args.begin());
+    } else {
+        const std::filesystem::path dir = paths::config_dir();
+        if (dir.empty()) {
+            std::cerr << "Folder config tidak diketahui. " << kUsage;
             return 1;
         }
-        return run_doctor(argc > 2 ? argv[2] : "");
+        config_path = (dir / "config.json").string();
+        std::error_code ec;
+        if (!std::filesystem::exists(config_path, ec)) {
+            std::filesystem::create_directories(dir, ec);
+            std::cerr << "Config belum ada: " << config_path
+                      << "\nSalin config.example.json ke sana, lalu sesuaikan.\n";
+            return 1;
+        }
+    }
+
+    if (doctor) {
+        if (!args.empty()) {
+            std::cerr << kUsage;
+            return 1;
+        }
+        return run_doctor(config_path);
     }
 
     Mode mode = Mode::Tui;
-    if(!parse_mode(argc, argv, mode)) { // jika false berarti 0, negasi menjadi true, jadi akan selesai dengan return 1
+    if(!parse_mode(args, mode)) { // jika false berarti 0, negasi menjadi true, jadi akan selesai dengan return 1
         return 1;
     }
 

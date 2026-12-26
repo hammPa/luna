@@ -2,7 +2,7 @@
 
 Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmuka TUI. Luna bisa ngobrol, mengingat hal tentangmu, menjalankan tool (file, aplikasi, URL, workspace dan jendela desktop, kirim file), dan bisa dikendalikan dari HP lewat bot Telegram, dengan sistem izin berlapis supaya aksi berbahaya tidak jalan sembarangan.
 
-**Versi saat ini: 1.6.4**
+**Versi saat ini: 1.6.5**
 
 [Riwayat versi](CHANGELOG.md)
 
@@ -76,7 +76,7 @@ git clone https://github.com/SRombauts/SQLiteCpp.git third_party/SQLiteCpp
 
 git clone --depth 1 --branch v6.1.9 https://github.com/ArthurSonzogni/FTXUI.git third_party/FTXUI
 
-cp config.example.json config.json   # lalu sesuaikan
+cp config.example.json ~/.config/luna/config.json   # lalu sesuaikan
 
 mkdir build && cd build
 cmake ..
@@ -90,19 +90,17 @@ Binary: `build/luna`. Peringatan kompiler penuh aktif (`-Wall -Wextra -Wpedantic
 Dari folder `build/`:
 
 ```bash
-# TUI (bawaan)
-./luna ../config.json
-
-# Mode Cli
-./luna ../config.json --cli
-
-# Mode Telegram
-./luna ../config.json --telegram
+./luna                # TUI (bawaan)
+./luna --cli          # CLI (SSH atau pipe)
+./luna --telegram     # bot Telegram
+./luna doctor         # cek API key dan tambah aplikasi
 ```
 
-Argumen pertama adalah path config (default `config.json`). Argumen kedua opsional: `--cli` atau `--telegram`; argumen lain ditolak. TUI butuh terminal interaktif; untuk pipe pakai `--cli`, mis. `echo "halo" | ./luna ../config.json --cli`.
+Tanpa path, config dibaca dari `~/.config/luna/config.json` (Windows: `%APPDATA%\luna\config.json`).
+Path lain tetap bisa ditulis sebagai argumen pertama (`./luna /path/config.json --cli`),
+atau setelah `doctor` (`./luna doctor /path/config.json`).
 
-Pengecualian: `./luna doctor ../config.json` menjalankan pemeriksaan dan wizard, lalu keluar. Config lama dicadangkan ke `config.json.bak`; jalankan ulang Luna setelah menyimpan.
+TUI butuh terminal interaktif; untuk pipe pakai `--cli`, mis. `echo "halo" | ./luna --cli`.
 
 ## Dokumentasi
 

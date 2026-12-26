@@ -42,9 +42,9 @@ ninja
 
 ```
 $env:PATH = "D:\Project\libs\curl\bin;C:\mingw64\bin;" + $env:PATH
-.\luna.exe ..\config.json
-.\luna.exe ..\config.json --cli
-.\luna.exe ..\config.json --telegram
+.\luna.exe
+.\luna.exe --cli
+.\luna.exe --telegram
 ```
 
 PATH ini hanya berlaku di jendela itu. Alternatifnya, salin `libcurl-x64.dll` (dan DLL lain yang diminta) ke folder `luna.exe`.
@@ -55,14 +55,15 @@ Variabel lingkungan (PowerShell, hanya sesi ini): `$env:NINE_ROUTER_API_KEY="...
 
 ## Config di Windows
 
-- Path ditulis dengan `/`: `"memory_db": "D:/Project/Luna/memory.db"`, `"allowed_dirs": ["D:/Project/Luna/workspace"]`.
+- Config default: `%APPDATA%\luna\config.json`. Database dan log default: `%LOCALAPPDATA%\luna\`. Path lain bisa ditulis sebagai argumen: `.\luna.exe D:\path\config.json`.
+- Path ditulis dengan `/`: `"allowed_dirs": ["D:/Project/Luna/workspace"]`. `memory_db` dan `log_file` boleh dikosongkan.
 - `apps`: `run` berisi nama program (mis. `notepad`). `process` boleh ditulis tanpa `.exe`.
 - Tool Hyprland tidak terdaftar di Windows.
 
 ## Doctor
 
 ```
-.\luna.exe doctor ..\config.json
+.\luna.exe doctor
 ```
 
 Daftar aplikasi diambil dari Start Menu. Aplikasi Microsoft Store dan pintasan yang membawa argumen tidak ditampilkan.

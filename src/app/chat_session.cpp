@@ -46,6 +46,10 @@ std::string now_line() {
     return std::string(kHari[tm.tm_wday]) + " " + buf + " (waktu lokal)";
 }
 
+bool is_blank(const std::string& s) {
+    return s.find_first_not_of(" \t\r\n") == std::string::npos;
+}
+
 }  // namespace
 
 ChatSession::ChatSession(const Config& cfg, LLMBackend& backend, Memory& memory,
@@ -118,21 +122,27 @@ std::string ChatSession::send(const std::string& user_text) {
     const std::size_t start = history_.size();  // titik rollback
     history_.push_back(make_msg("user", user_text));
 
+    std::string done;       // ringkasan tool yang sudah dijalankan giliran ini
+    std::string last_call;  // nama + argumen panggilan tool terakhir
+    bool retried = false;   // jawaban kosong sudah pernah diulang
+
     try {
         for (int round = 0; round < kMaxToolRounds; ++round) {
             if (cancel_) throw CancelledError();
             const auto t0 = std::chrono::steady_clock::now();
 
-            const auto schema = tools_.schema();
+            // Putaran terakhir tanpa tool: model harus menjawab.
+            const bool last = (round == kMaxToolRounds - 1);
+            const auto schema = last ? nlohmann::json::array() : tools_.schema();
             LLMResponse r = backend_->chat(history_, schema);
-            
+
             const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                                 std::chrono::steady_clock::now() - t0).count();
             logger::info("llm", "chat round=" + std::to_string(round) +
                                 " ms=" + std::to_string(ms) +
                                 " tool_calls=" + std::to_string(r.toolcalls.size()) +
                                 " text_bytes=" + std::to_string(r.text.size()));
-        
+
             if (cancel_) throw CancelledError();   // balasan datang tepat saat batal: buang
 
             // Catat ukuran konteks yang dipakai. Jika provider tidak mengirim usage,
@@ -143,11 +153,26 @@ std::string ChatSession::send(const std::string& user_text) {
                 ctx_used_ = estimate_context(history_, schema);
                 ctx_estimated_ = true;
             }
-            
-            if (!r.wants_toolcall()) {
-                history_.push_back(make_msg("assistant", r.text));
-                save_turn(user_text, r.text);
-                return r.text;
+
+            if (!r.wants_toolcall() || last) {
+                std::string reply = r.text;
+                if (is_blank(reply)) {
+                    if (!retried && !last) {
+                        retried = true;
+                        if (notice_) notice_("jawaban kosong, mencoba lagi...");
+                        continue;
+                    }
+                    if (done.empty()) {  // tidak ada aksi: jangan simpan apa pun
+                        history_.resize(start);
+                        return "(model tidak memberi jawaban, coba kirim ulang)";
+                    }
+                    // Aksi sudah terjadi: catat, supaya tidak diulang di giliran berikutnya.
+                    reply = "(model tidak memberi jawaban) Sudah dijalankan:" + done;
+                }
+                if (notice_) notice_("");
+                history_.push_back(make_msg("assistant", reply));
+                save_turn(user_text, reply);
+                return reply;
             }
 
             // Assistant meminta tool: simpan permintaannya di history.
@@ -158,16 +183,31 @@ std::string ChatSession::send(const std::string& user_text) {
             // Jalankan tiap tool (gerbang permission ada di registry).
             for (const auto& c : r.toolcalls) {
                 if (cancel_) throw CancelledError();
+                const std::string key =
+                    c.name + c.arguments.dump(-1, ' ', false,
+                                              nlohmann::json::error_handler_t::replace);
+                if (key == last_call) {
+                    Message t = make_msg("tool",
+                        "Panggilan ini baru saja dilakukan dan TIDAK diulang. "
+                        "Jangan panggil lagi; berikan jawaban akhir.");
+                    t.tool_call_id = c.id;
+                    t.name = c.name;
+                    history_.push_back(std::move(t));
+                    continue;
+                }
+                last_call = key;
                 if (notice_) notice_("menjalankan " + c.name + "...");
-                
+
                 const auto t_tool = std::chrono::steady_clock::now();
                 std::string result = tools_.run(c.name, c.arguments);
-                
+
                 const auto tool_ms = static_cast<long long>(
                     std::chrono::duration_cast<std::chrono::milliseconds>(
                         std::chrono::steady_clock::now() - t_tool).count());
                 if (notice_) notice_("");
                 if (tool_cb_) tool_cb_({c.name, classify_tool_result(result), tool_ms});
+
+                done += "\n- " + c.name + ": " + result.substr(0, result.find('\n'));
 
                 Message t = make_msg("tool", std::move(result));
                 t.tool_call_id = c.id;
@@ -188,11 +228,9 @@ std::string ChatSession::send(const std::string& user_text) {
         throw;
     }
 
-    // Putaran habis tanpa jawaban akhir.
+    // Tidak tercapai: putaran terakhir selalu mengembalikan jawaban.
     history_.resize(start);
-    logger::warn("llm", "putaran tool habis tanpa jawaban akhir");
-    throw std::runtime_error("Terlalu banyak langkah tool (maks " +
-                             std::to_string(kMaxToolRounds) + "), dibatalkan.");
+    throw std::runtime_error("Giliran berakhir tanpa jawaban.");
 }
 
 void ChatSession::clear() {

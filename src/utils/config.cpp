@@ -8,13 +8,51 @@
 #include "utils/config/reject_old.hpp"
 #include "utils/config/search.hpp"
 #include "utils/config/telegram.hpp"
+#include "platform/paths.hpp"
 
 #include <nlohmann/json.hpp>
 
+#include <filesystem>
 #include <fstream>
 #include <stdexcept>
 
 using json = nlohmann::json;
+
+namespace {
+
+// Path relatif di config dihitung dari folder config, bukan folder tempat Luna dijalankan.
+std::string from_config_dir(const std::string& value, const std::filesystem::path& base) {
+    if (value.empty() || value == ":memory:") return value;
+    const std::filesystem::path p(value);
+    return p.is_absolute() ? value : (base / p).lexically_normal().string();
+}
+
+void make_parent_dir(const std::string& file) {
+    std::error_code ec;
+    const auto parent = std::filesystem::path(file).parent_path();
+    if (!parent.empty()) std::filesystem::create_directories(parent, ec);
+}
+
+void resolve_paths(Config& cfg, const std::string& config_path, bool has_memory_db) {
+    const auto base = std::filesystem::absolute(config_path).parent_path();
+
+    // memory_db kosong atau tidak ditulis = simpan di folder data Luna.
+    const auto data = paths::data_dir();
+    if (!has_memory_db) cfg.memory_db = data.empty() ? "memory.db" : (data / "memory.db").string();
+
+    // log_file kosong = default, "off" = tanpa file log.
+    if (cfg.log_file == "off") cfg.log_file.clear();
+    else if (cfg.log_file.empty() && !data.empty()) cfg.log_file = (data / "luna.log").string();
+
+    cfg.memory_db = from_config_dir(cfg.memory_db, base);
+    cfg.log_file = from_config_dir(cfg.log_file, base);
+    for (auto& dir : cfg.allowed_dirs) dir = from_config_dir(dir, base);
+
+    make_parent_dir(cfg.memory_db);
+    make_parent_dir(cfg.log_file);
+}
+
+}  // namespace
 
 void apply_model(Config& cfg, std::size_t index) {
     const ModelChoice& c = cfg.models.at(index);
@@ -68,6 +106,7 @@ Config load_config(const std::string& path) {
 
         cfgload::read_search(j, cfg);
         cfgload::read_misc(j, cfg);
+        resolve_paths(cfg, path, !j.value("memory_db", std::string()).empty());
     } catch (const json::exception& e) {
         // misalnya "max_context" berisi string, bukan angka
         throw std::runtime_error("Tipe field config salah: " + std::string(e.what()));
