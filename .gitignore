@@ -22,5 +22,6 @@ dashboard/
 *.log.1
 data/
 
-* text=auto eol=lf
 tests
+build-release/
+dist/

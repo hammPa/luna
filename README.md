@@ -2,7 +2,7 @@
 
 Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmuka TUI. Luna bisa ngobrol, mengingat hal tentangmu, menjalankan tool (file, aplikasi, URL, workspace dan jendela desktop, kirim file), dan bisa dikendalikan dari HP lewat bot Telegram, dengan sistem izin berlapis supaya aksi berbahaya tidak jalan sembarangan.
 
-**Versi saat ini: 1.6.6**
+**Versi saat ini: 1.6.7**
 
 [Riwayat versi](CHANGELOG.md)
 
@@ -29,6 +29,34 @@ Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmu
 - **Cari isi file**: `grep_files` mencari teks di dalam isi file workspace dan subfolder (teks biasa, bukan regex). Hanya membaca, dan melewati file biner, symlink, serta file rahasia.
 - **Pengingat**: `set_reminder`, `list_reminders`, `cancel_reminder`. Saat jatuh tempo, teksnya tampil di layar TUI dan CLI tanpa memanggil model. Dari Telegram, pengingat bisa dibuat, dilihat, dan dibatalkan, tapi tidak dikirim ke Telegram. Hanya berbunyi selagi Luna terbuka.
 - **Doctor**: `luna doctor config.json` menampilkan API key yang sudah atau belum diset (nilainya tidak dicetak) dan menambah aplikasi ke `apps` lewat wizard.
+
+## Instal
+
+Tidak perlu compiler. Untuk x86_64.
+
+**Linux** (butuh `curl` dan libcurl):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hammPa/luna/main/install.sh | bash
+```
+
+**Windows** (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/hammPa/luna/main/install.ps1 | iex
+```
+
+Setelah itu isi config, lalu set API key (atau pakai Ollama):
+
+| | Linux | Windows |
+|---|---|---|
+| Program | `~/.luna/bin/luna` | `%LOCALAPPDATA%\Programs\Luna\luna.exe` |
+| Config | `~/.config/luna/config.json` | `%APPDATA%\luna\config.json` |
+
+Buka terminal baru, lalu jalankan `luna`. Di Linux, tambahkan `~/.luna/bin` ke PATH kalau diminta installer.
+Untuk memperbarui, jalankan perintah instal lagi; config tidak ditimpa.
+
+Bagian di bawah ini untuk yang ingin membangun sendiri.
 
 ## Prasyarat
 

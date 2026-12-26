@@ -1,5 +1,8 @@
 # Riwayat versi
 
+## 1.6.7
+Paket siap pakai dan instalasi satu baris untuk Linux dan Windows.
+
 ## 1.6.6
 Tool calling Gemini tidak lagi gagal dengan error 400 `thought_signature`.
 
