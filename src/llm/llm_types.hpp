@@ -9,6 +9,7 @@ struct Toolcall {
     std::string id;
     std::string name;
     nlohmann::json arguments;
+    nlohmann::json extra;   // data milik provider, dikirim balik apa adanya (null = tidak ada)
 };
 
 struct Message {

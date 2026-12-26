@@ -245,6 +245,11 @@ void ChatSession::set_backend(LLMBackend& backend) {
     backend_->set_notice_callback(notice_);
     ctx_used_ = -1;             // angka konteks milik model lama tidak berlaku
     ctx_estimated_ = false;
+
+    // Data tambahan tool call milik provider lama jangan terkirim ke provider baru.
+    for (auto& m : history_) {
+        for (auto& c : m.tool_calls) c.extra = nullptr;
+    }
     trim_history();             // history_limit model baru bisa lebih kecil
 }
 

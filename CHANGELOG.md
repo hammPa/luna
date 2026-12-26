@@ -1,5 +1,8 @@
 # Riwayat versi
 
+## 1.6.6
+Tool calling Gemini tidak lagi gagal dengan error 400 `thought_signature`.
+
 ## 1.6.5
 Folder config dan data default, serta perbaikan jawaban kosong dan tool yang diulang.
 

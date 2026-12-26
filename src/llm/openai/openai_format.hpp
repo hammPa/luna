@@ -58,12 +58,15 @@ inline json to_openai_message(const Message& m) {
     if (m.role == "assistant" && !m.tool_calls.empty()) {
         json calls = json::array();
         for (const auto& c : m.tool_calls) {
-            calls.push_back({
+            json call = {
                 {"id", c.id},
                 {"type", "function"},
                 // OpenAI minta arguments berupa STRING JSON, bukan objek.
                 {"function", {{"name", c.name}, {"arguments", c.arguments.dump(-1, ' ', false, json::error_handler_t::replace)}}},
-            });
+            };
+            // Gemini: thought_signature ada di sini dan wajib dikirim balik.
+            if (!c.extra.is_null()) call["extra_content"] = c.extra;
+            calls.push_back(std::move(call));
         }
         item["tool_calls"] = std::move(calls);
     }
@@ -100,6 +103,7 @@ inline std::vector<Toolcall> parse_tool_calls(const json& msg) {
                 tc.arguments = a;  // sebagian provider mengirim objek langsung
             }
         }
+        if (c.contains("extra_content")) tc.extra = c["extra_content"];
         out.push_back(std::move(tc));
     }
     return out;
