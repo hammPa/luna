@@ -1,5 +1,8 @@
 # Riwayat versi
 
+## 1.6.8
+Menu `doctor` yang bisa dipilih, `--help`, skrip uninstall, dan perlindungan file rahasia di `read_file`, `move_file`, dan `delete_file`.
+
 ## 1.6.7
 Paket siap pakai dan instalasi satu baris untuk Linux dan Windows.
 

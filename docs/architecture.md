@@ -10,6 +10,7 @@ luna/
 └── src/
     ├── main.cpp            pemilihan mode, wiring objek
     ├── app/                ChatSession (loop chat + tool), commands, register_tools, model_switcher
+    │   └── doctor/       menu, cek API key, tambah aplikasi
     ├── cli/                run_cli (mode --cli)
     ├── llm/                tipe, interface LLMBackend, factory
     │   └── openai/       openai_backend, openai_http (error HTTP, retry), openai_format (konversi pesan dan tool)

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "tools/file_blocklist.hpp"
 #include "tools/path_guard.hpp"
 #include "tools/tool.hpp"
 
@@ -41,6 +42,12 @@ public:
         namespace fs = std::filesystem;
         const fs::path from = guard_.resolve(arg_string(args, "from", ""));
         const fs::path to = guard_.resolve(arg_string(args, "to", ""));
+
+        for (const auto& p : {from, to}) {
+            if (auto why = blocked_reason(p)) {
+                return "Error: tidak boleh memindahkan " + p.string() + ": " + *why + ".";
+            }
+        }
 
         std::error_code ec;
         if (!fs::exists(from, ec)) return "Error: file asal tidak ada: " + from.string();

@@ -66,7 +66,15 @@ Variabel lingkungan (PowerShell, hanya sesi ini): `$env:NINE_ROUTER_API_KEY="...
 .\luna.exe doctor
 ```
 
-Daftar aplikasi diambil dari Start Menu. Aplikasi Microsoft Store dan pintasan yang membawa argumen tidak ditampilkan.
+Pilih menu dengan panah dan Enter, Esc untuk kembali. Daftar aplikasi diambil dari Start Menu. Aplikasi Microsoft Store dan pintasan yang membawa argumen tidak ditampilkan.
+
+## Uninstall
+
+```powershell
+irm https://raw.githubusercontent.com/hammPa/luna/main/uninstall.ps1 | iex
+```
+
+Program dan entri PATH dihapus. Config dan data tetap ada. Tutup Luna dulu.
 
 ## Yang berbeda dari Linux
 

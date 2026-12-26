@@ -2,7 +2,7 @@
 
 Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmuka TUI. Luna bisa ngobrol, mengingat hal tentangmu, menjalankan tool (file, aplikasi, URL, workspace dan jendela desktop, kirim file), dan bisa dikendalikan dari HP lewat bot Telegram, dengan sistem izin berlapis supaya aksi berbahaya tidak jalan sembarangan.
 
-**Versi saat ini: 1.6.7**
+**Versi saat ini: 1.6.8**
 
 [Riwayat versi](CHANGELOG.md)
 
@@ -28,7 +28,8 @@ Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmu
 - **Aktivitas tool di layar**: selama tool berjalan, baris `luna` menampilkan "menjalankan nama_tool...". Setelah selesai, satu baris `info` mencatat hasilnya (`✓ nama · N ms`, `✗ nama · gagal`, atau `✗ nama · ditolak`) di TUI dan CLI.
 - **Cari isi file**: `grep_files` mencari teks di dalam isi file workspace dan subfolder (teks biasa, bukan regex). Hanya membaca, dan melewati file biner, symlink, serta file rahasia.
 - **Pengingat**: `set_reminder`, `list_reminders`, `cancel_reminder`. Saat jatuh tempo, teksnya tampil di layar TUI dan CLI tanpa memanggil model. Dari Telegram, pengingat bisa dibuat, dilihat, dan dibatalkan, tapi tidak dikirim ke Telegram. Hanya berbunyi selagi Luna terbuka.
-- **Doctor**: `luna doctor config.json` menampilkan API key yang sudah atau belum diset (nilainya tidak dicetak) dan menambah aplikasi ke `apps` lewat wizard.
+- **Doctor**: `luna doctor` membuka menu untuk mengecek API key yang sudah atau belum diset (nilainya tidak dicetak), mencari dan menambah aplikasi ke `apps`, dan menggulir daftar aplikasi yang belum ditambahkan.
+- **File rahasia terlindungi**: `read_file`, `move_file`, dan `delete_file` menolak file seperti `.env`, `*.key`, `*.db`, dan `config.json`.
 
 ## Instal
 
@@ -55,6 +56,16 @@ Setelah itu isi config, lalu set API key (atau pakai Ollama):
 
 Buka terminal baru, lalu jalankan `luna`. Di Linux, tambahkan `~/.luna/bin` ke PATH kalau diminta installer.
 Untuk memperbarui, jalankan perintah instal lagi; config tidak ditimpa.
+
+**Menghapus** (config dan data tidak ikut dihapus):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hammPa/luna/main/uninstall.sh | bash
+```
+
+```powershell
+irm https://raw.githubusercontent.com/hammPa/luna/main/uninstall.ps1 | iex
+```
 
 Bagian di bawah ini untuk yang ingin membangun sendiri.
 
@@ -122,6 +133,7 @@ Dari folder `build/`:
 ./luna --cli          # CLI (SSH atau pipe)
 ./luna --telegram     # bot Telegram
 ./luna doctor         # cek API key dan tambah aplikasi
+./luna --help         # bantuan (juga -h)
 ```
 
 Tanpa path, config dibaca dari `~/.config/luna/config.json` (Windows: `%APPDATA%\luna\config.json`).

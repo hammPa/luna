@@ -52,7 +52,7 @@ add_executable(luna
     src/tui/render/tui_wrap.cpp
     src/tui/input/input_history.cpp
     src/tui/input/copy_command.cpp
-    src/app/doctor.cpp
+    src/app/doctor/doctor.cpp
 )
 
 target_include_directories(luna PRIVATE

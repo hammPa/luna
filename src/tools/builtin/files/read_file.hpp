@@ -1,5 +1,6 @@
 #pragma once
 
+#include "tools/file_blocklist.hpp"
 #include "tools/path_guard.hpp"
 #include "tools/tool.hpp"
 
@@ -40,6 +41,10 @@ public:
         namespace fs = std::filesystem;
         const std::string user_path = arg_string(args, "path", "");
         const fs::path file = guard_.resolve(user_path);  // "" ditolak di sini
+
+        if (auto why = blocked_reason(file)) {
+            throw std::runtime_error("'" + user_path + "' tidak boleh dibaca: " + *why + ".");
+        }
 
         std::error_code ec;
         if (!fs::exists(file, ec)) {

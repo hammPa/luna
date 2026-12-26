@@ -1,5 +1,6 @@
 #pragma once
 
+#include "tools/file_blocklist.hpp"
 #include "tools/path_guard.hpp"
 #include "tools/tool.hpp"
 #include "platform/local_time.hpp"
@@ -54,6 +55,11 @@ public:
         const fs::path rel = file.lexically_relative(trash);
         if (!rel.empty() && *rel.begin() != "..") {
             throw std::runtime_error("File ini sudah ada di .trash.");
+        }
+
+        // Di .trash namanya diberi awalan waktu, sehingga lolos dari daftar rahasia.
+        if (auto why = blocked_reason(file)) {
+            throw std::runtime_error("File rahasia tidak boleh dihapus lewat Luna: " + *why + ".");
         }
 
         std::error_code ec;

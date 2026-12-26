@@ -26,7 +26,7 @@
 
 #include "platform/terminal.hpp"
 #include "platform/paths.hpp"
-#include "app/doctor.hpp"
+#include "app/doctor/doctor.hpp"
 
 #include <filesystem>
 #include <iostream>
@@ -40,6 +40,21 @@ enum class Mode { Tui, Cli, Telegram };
 const char* const kUsage =
     "\nPakai: luna [config.json] [--cli | --telegram]\n"
     "       luna doctor [config.json]\n";
+
+void print_help() {
+    std::cout << "Luna - asisten AI di terminal\n"
+              << kUsage
+              << "\nPerintah:\n"
+                 "  (tanpa opsi)   tampilan TUI\n"
+                 "  --cli          chat teks biasa\n"
+                 "  --telegram     jalankan bot Telegram\n"
+                 "  doctor         cek API key dan tambah aplikasi\n"
+                 "  -h, --help     tampilkan bantuan ini\n";
+    const std::filesystem::path dir = paths::config_dir();
+    if (!dir.empty()) {
+        std::cout << "\nConfig bawaan: " << (dir / "config.json").string() << "\n";
+    }
+}
 
 // Mengisi `mode` dari argumen. false = argumen tidak dikenal (pesan sudah dicetak).
 bool parse_mode(const std::vector<std::string>& args, Mode& mode) {
@@ -166,6 +181,14 @@ bool start_app(App& app, const std::string& config_path, Mode mode) {
 int main(int argc, char** argv) {
     init_terminal();
     std::vector<std::string> args(argv + 1, argv + argc);
+
+    // harus jalan walaupun config belum ada.
+    for (const auto& a : args) {
+        if (a == "--help" || a == "-h") {
+            print_help();
+            return 0;
+        }
+    }
 
     // Perintah sekali jalan, bukan mode: luna doctor [config.json]
     const bool doctor = !args.empty() && args[0] == "doctor";
