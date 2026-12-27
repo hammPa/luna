@@ -1,5 +1,15 @@
 # Riwayat versi
 
+## 1.6.10
+Tes otomatis (doctest, opsi `LUNA_BUILD_TESTS`) dan perbaikan bug:
+
+- Windows: `run` berisi path absolut berspasi tidak lagi membuat Luna gagal start.
+- Windows: `close_app` memverifikasi aplikasinya benar-benar tertutup, menutup Steam lewat `-shutdown`, dan tidak pernah menutup Explorer.
+- Windows: `doctor` bisa menyimpan config berkali-kali (sebelumnya gagal karena `.bak` sudah ada).
+- Windows: `doctor` tidak lagi menawarkan uninstaller.
+- `close_app`: model diingatkan untuk tidak menutup aplikasi lain sebagai pengganti.
+- Tool call dengan `id` atau `name` bertipe salah dari provider tidak lagi menyebabkan error.
+
 ## 1.6.9
 Sesi percakapan (`/new`, `/session`, hapus sesi) di TUI, CLI, dan Telegram, serta tool `volume`.
 

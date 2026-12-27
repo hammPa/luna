@@ -34,7 +34,8 @@ public:
             d += (first ? "" : ", ") + k;
             first = false;
         }
-        return d + ".";
+        return d + ". Kalau aplikasi yang diminta tidak ada di daftar ini, JANGAN memanggil "
+                   "tool ini untuk aplikasi lain; bilang saja tidak bisa ditutup.";
     }
 
     nlohmann::json parameters() const override {

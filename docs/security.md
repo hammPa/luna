@@ -27,7 +27,7 @@
 - Akses web baru sebatas `weather` dan `search_web` (cuplikan hasil). Belum ada `fetch_url` untuk membaca isi halaman.
 - Hanya satu provider pencarian (Tavily) yang tersedia.
 - Cuaca hanya dalam satuan metrik (°C, km/j).
-- Belum ada tes otomatis.
+- Tes otomatis belum mencakup TUI, `doctor` (selain penyimpanan config), aksi desktop sungguhan, dan panggilan jaringan; lihat [testing.md](testing.md).
 - Log belum mencatat permintaan izin dan percobaan kode TOTP.
 - TUI belum punya streaming, dan salin otomatis lewat seleksi mouse (hanya `/copy`, yang hanya ada di TUI).
 - Jejak tool di layar hanya memuat nama, status, dan durasi, tanpa argumen (mis. path file); detail lain ada di `luna.log`.

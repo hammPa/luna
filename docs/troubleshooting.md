@@ -10,6 +10,8 @@
 | Jawaban aneh/patah-patah | Router dapat menyisipkan prompt tersembunyi; bandingkan langsung ke provider |
 | `close_app` melapor "masih berjalan" | Aplikasi menunggu konfirmasi (dialog tutup semua tab). Pakai `close_window` per jendela |
 | `close_app` melapor "tidak sedang berjalan" padahal terbuka | Nilai `process` salah; cek `ps -eo comm | grep -i nama` |
+| Windows: `close_app` melapor "masih berjalan" | Aplikasi mengabaikan permintaan tutup atau bersembunyi ke tray. Keluarkan dari menu tray |
+| Windows: `close_app` melapor "taskkill gagal" | Aplikasi tidak punya jendela atau berjalan sebagai administrator. Tutup manual |
 | `close_window` "jendela tidak ditemukan" | Alamat basi; panggil `list_windows` lagi |
 | `Timeout was reached` ke Telegram | Jaringan memblokir `api.telegram.org`; pakai `telegram_api_base_url` |
 | Telegram tidak membalas | Cek token (`getMe`), ID di allowlist, dan hanya satu instance berjalan (error 409) |

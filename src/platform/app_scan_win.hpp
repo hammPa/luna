@@ -86,6 +86,14 @@ inline std::vector<Found> scan(std::size_t& skipped) {
                 ++skipped;
                 continue;
             }
+
+            // Jangan tawarkan uninstaller (nama pintasan atau nama .exe).
+            std::wstring key = it->path().stem().wstring() + L"|" + fs::path(target).stem().wstring();
+            for (wchar_t& c : key) c = static_cast<wchar_t>(std::towlower(c));
+            if (key.find(L"uninstall") != std::wstring::npos ||
+                key.find(L"|unins") != std::wstring::npos) {
+                continue;
+            }
             if (!seen.insert(target).second) continue;
 
             std::string run = detail::narrow(target);

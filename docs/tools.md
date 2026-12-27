@@ -19,7 +19,7 @@
 | `move_file` | Pindah atau ganti nama satu file. **Tidak menimpa**: gagal jika tujuan sudah ada. Folder tujuan dibuat otomatis | Write | `allowed_dirs` terisi |
 | `open_url` | Buka URL http/https di browser default | Execute | selalu |
 | `open_app` | Buka aplikasi dari allowlist `apps` | Execute | `apps` terisi |
-| `close_app` | Tutup **semua jendela satu aplikasi** (SIGTERM), lalu memverifikasi prosesnya benar-benar hilang | Destructive | ada app dengan `process` |
+| `close_app` | Tutup **semua jendela satu aplikasi**, lalu memverifikasi prosesnya benar-benar hilang | Destructive | ada app dengan `process` |
 | `switch_workspace` | Pindah workspace Hyprland (1 sampai 10) | Safe | sesi Hyprland dan `hyprctl` ada |
 | `list_windows` | Daftar jendela terbuka. `scope`: `all`, `workspace` (yang sedang fokus), atau `active`. Menandai jendela yang fokus | Safe | sesi Hyprland dan `hyprctl` ada |
 | `focus_window` | Pindah fokus: arah (`left`, `right`, `up`, `down`) atau alamat jendela dari `list_windows` | Safe | sesi Hyprland dan `hyprctl` ada |
@@ -42,7 +42,11 @@ Contoh: "buka youtube cari lofi", "buat file catatan.txt isinya ...", "ganti 'Ha
 | Tutup semua jendela satu aplikasi (mis. seluruh Firefox) | `close_app` |
 | Tutup satu jendela saja, aplikasi lain tetap hidup | `close_window` |
 
-`close_app` mengirim SIGTERM ke prosesnya, jadi aplikasi dengan banyak jendela atau tab (seperti Firefox) bisa menampilkan dialog konfirmasi dan belum benar-benar keluar. Luna melaporkan hal itu ("masih berjalan, mungkin menunggu konfirmasi") dan menyarankan `close_window`, yang menutup satu jendela dan umumnya tidak memicu dialog keluar.
+Di Linux, `close_app` mengirim SIGTERM ke prosesnya, jadi aplikasi dengan banyak jendela atau tab (seperti Firefox) bisa menampilkan dialog konfirmasi dan belum benar-benar keluar. Luna melaporkan hal itu ("masih berjalan, mungkin menunggu konfirmasi") dan menyarankan `close_window`, yang menutup satu jendela dan umumnya tidak memicu dialog keluar.
+
+Di Windows, `close_app` memakai `taskkill` tanpa `/F`, yang hanya meminta jendelanya menutup. Sebagian aplikasi mengabaikannya atau hanya bersembunyi ke tray; Luna lalu melapor "masih berjalan". Dua pengecualian:
+
+- `explorer.exe` tidak pernah ditutup, karena juga menjalankan taskbar dan desktop.
 
 Batasan:
 

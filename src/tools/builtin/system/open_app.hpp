@@ -5,15 +5,18 @@
 #include "utils/config.hpp"       // AppEntry
 #include "platform/process.hpp"
 
+#include <filesystem>
 #include <map>
 
 class OpenAppTool : public Tool {
 public:
     explicit OpenAppTool(std::map<std::string, AppEntry> apps) : apps_(std::move(apps)) {
         for (const auto& [k, e] : apps_) {
-            if (e.run.empty() || e.run.find(' ') != std::string::npos) {
+            // Spasi hanya boleh di path absolut; selain itu dianggap argumen.
+            if (e.run.empty() || (e.run.find(' ') != std::string::npos &&
+                                  !std::filesystem::u8path(e.run).is_absolute())) {
                 throw std::runtime_error("apps: 'run' untuk '" + k +
-                                         "' harus nama program tanpa spasi/argumen.");
+                                         "' harus nama program atau path absolut, tanpa argumen.");
             }
         }
     }
