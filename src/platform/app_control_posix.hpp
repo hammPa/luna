@@ -10,8 +10,21 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
+#include <algorithm>
+#include <vector>
 
 namespace app_control {
+
+// Nama proses yang dicoba. Tebakan doctor berasal dari nama peluncur, padahal proses
+// aslinya bisa berakhiran .py/.sh/-bin. Nama proses Linux maksimal 15 karakter.
+inline std::vector<std::string> process_candidates(const std::string& proc) {
+    std::vector<std::string> out;
+    for (const char* suffix : {"", ".py", ".sh", "-bin"}) {
+        const std::string name = (proc + suffix).substr(0, 15);
+        if (std::find(out.begin(), out.end(), name) == out.end()) out.push_back(name);
+    }
+    return out;
+}
 
 inline std::string close_app(const std::string& app_name, const std::string& proc) {
     if (!program_exists("pkill") || !program_exists("pgrep")) {
@@ -20,16 +33,26 @@ inline std::string close_app(const std::string& app_name, const std::string& pro
 
     const std::string uid = std::to_string(getuid());
 
-    const int rc = run_and_wait({"pkill", "-TERM", "-x", "-U", uid, proc});
-    if (rc == 1) return "Aplikasi '" + app_name + "' sedang tidak berjalan.";
-    if (rc != 0) {
-        throw std::runtime_error("pkill gagal (kode " + std::to_string(rc) + ").");
+    // Berhenti di nama pertama yang cocok.
+    std::string found;
+    for (const auto& name : process_candidates(proc)) {
+        const int rc = run_and_wait({"pkill", "-TERM", "-x", "-U", uid, name});
+        if (rc == 0) {
+            found = name;
+            break;
+        }
+        if (rc != 1) throw std::runtime_error("pkill gagal (kode " + std::to_string(rc) + ").");
+    }
+    if (found.empty()) {
+        return "Proses '" + proc + "' untuk '" + app_name + "' tidak ditemukan (tidak berjalan, "
+               "atau nama prosesnya beda). Kalau jendelanya masih terbuka, pakai list_windows "
+               "lalu close_window.";
     }
 
     // Verifikasi: tunggu sampai prosesnya benar-benar hilang (maks ~1,5 detik).
     for (int i = 0; i < 10; ++i) {
         std::this_thread::sleep_for(std::chrono::milliseconds(150));
-        if (run_and_wait({"pgrep", "-x", "-U", uid, proc}) == 1) {
+        if (run_and_wait({"pgrep", "-x", "-U", uid, found}) == 1) {
             return "Aplikasi '" + app_name + "' sudah ditutup.";
         }
     }

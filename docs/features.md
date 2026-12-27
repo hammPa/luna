@@ -6,7 +6,7 @@
 - **Render markdown**: tebal, miring, kode, daftar, judul, dan blok kode berbahasa di TUI, CLI, dan Telegram; tombol batal giliran dan /copy.
 - Indikator konteks: seberapa penuh percakapan terhadap `max_context`, di header TUI dan setelah tiap balasan di CLI
 - **Sesi percakapan**: `/new` untuk obrolan baru, `/session` untuk membuka atau menghapus obrolan lama. Fakta dan pengingat berlaku di semua sesi.
-- **Ganti model saat berjalan**: `/model` menampilkan semua pasangan provider dan model di config, `/model nomor` berpindah tanpa restart. Riwayat tetap dipakai; jika gagal (mis. API key belum di-export), model lama tetap aktif.
+- **Ganti model saat berjalan**: `/model` menampilkan semua pasangan provider dan model di config; di TUI dipilih dengan panah dan Enter, `/model nomor` juga bisa. Berpindah tanpa restart. Riwayat tetap dipakai; jika gagal (mis. API key belum di-export), model lama tetap aktif.
 
 ## Backend AI & Ketahanan
 

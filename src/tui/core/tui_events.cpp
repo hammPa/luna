@@ -9,6 +9,9 @@
 #include "tui/input/input_history.hpp"
 #include "tui/input/copy_command.hpp"
 #include "tui/core/session_picker.hpp"
+#include "tui/core/model_picker.hpp"
+#include "tui/core/profile_picker.hpp"
+#include "tui/core/tool_picker.hpp"
 #include "utils/cancel.hpp"
 
 #include <algorithm>
@@ -108,6 +111,18 @@ bool handle_submit(const Event& e, TuiDeps& d) {
         open_session_picker(d);
         return true;
     }
+    if (msg == "/model") {
+        open_model_picker(d);
+        return true;
+    }
+    if (msg == "/profile") {
+        open_profile_picker(d);
+        return true;
+    }
+    if (msg == "/tools") {
+        open_tool_picker(d);
+        return true;
+    }
     if (msg[0] == '/') {
         std::ostringstream out;
         bool handled = false;
@@ -159,6 +174,18 @@ bool handle_event(const Event& e, TuiDeps& d) {
     if (handle_permission(e, d)) return true;
     if (d.st.picker_open) {
         handle_session_picker(e, d);
+        return true;
+    }
+    if (d.st.model_open) {
+        if (!e.is_mouse()) handle_model_picker(e, d);
+        return true;
+    }
+    if (d.st.profile_open) {
+        if (!e.is_mouse()) handle_profile_picker(e, d);
+        return true;
+    }
+    if (d.st.tool_open) {
+        if (!e.is_mouse()) handle_tool_picker(e, d);
         return true;
     }
     if (handle_cancel(e, d)) return true;

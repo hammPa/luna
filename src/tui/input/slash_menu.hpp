@@ -21,8 +21,8 @@ inline const std::vector<SlashCmd>& slash_commands() {
         {"/ctx",      "ukuran konteks yang terpakai", false},
         {"/tools",    "daftar tool dan statusnya", false},
         {"/tool",     "hidup/matikan tool: /tool on|off nama", true},
-        {"/profile",  "ganti profil tool: /profile nama", true},
-        {"/model",    "ganti model: /model nomor", true},
+        {"/profile",  "pilih profil tool", false},
+        {"/model",    "pilih model", false},
         {"/copy",     "salin balasan terakhir (/copy code = blok kode)", false},
         {"/exit",     "keluar dari Luna", false},
     };

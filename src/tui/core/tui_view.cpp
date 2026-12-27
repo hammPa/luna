@@ -7,6 +7,9 @@
 #include "tui/render/tui_render.hpp"
 #include "tui/core/tui_state.hpp"
 #include "tui/core/session_picker.hpp"
+#include "tui/core/model_picker.hpp"
+#include "tui/core/profile_picker.hpp"
+#include "tui/core/tool_picker.hpp"
 
 #include "ftxui/screen/terminal.hpp"
 
@@ -63,6 +66,9 @@ Element render_screen(TuiState& st, ChatSession& session, TuiPrompter& prompter,
     Element main = vbox(std::move(body));
 
     if (st.picker_open) return dbox({main, session_picker_view(st)});
+    if (st.model_open) return dbox({main, model_picker_view(st)});
+    if (st.profile_open) return dbox({main, profile_picker_view(st)});
+    if (st.tool_open) return dbox({main, tool_picker_view(st)});
 
     TuiPrompter::Request req;
     if (prompter.pending(&req)) {

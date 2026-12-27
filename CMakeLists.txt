@@ -56,6 +56,9 @@ add_executable(luna
     src/memory/sessions.cpp
     src/app/session_commands.cpp
     src/tui/core/session_picker.cpp
+    src/tui/core/model_picker.cpp
+    src/tui/core/profile_picker.cpp
+    src/tui/core/tool_picker.cpp
 )
 
 target_include_directories(luna PRIVATE

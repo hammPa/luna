@@ -42,7 +42,7 @@ Contoh: "buka youtube cari lofi", "buat file catatan.txt isinya ...", "ganti 'Ha
 | Tutup semua jendela satu aplikasi (mis. seluruh Firefox) | `close_app` |
 | Tutup satu jendela saja, aplikasi lain tetap hidup | `close_window` |
 
-Di Linux, `close_app` mengirim SIGTERM ke prosesnya, jadi aplikasi dengan banyak jendela atau tab (seperti Firefox) bisa menampilkan dialog konfirmasi dan belum benar-benar keluar. Luna melaporkan hal itu ("masih berjalan, mungkin menunggu konfirmasi") dan menyarankan `close_window`, yang menutup satu jendela dan umumnya tidak memicu dialog keluar.
+Di Linux, `close_app` mengirim SIGTERM ke proses bernama persis `process`; kalau tidak ada, dicoba juga akhiran `.py`, `.sh`, dan `-bin` (nama proses dipotong di 15 karakter). Jika tetap tidak ditemukan, Luna menyarankan `list_windows` lalu `close_window`. Karena berupa sinyal ke proses, jadi aplikasi dengan banyak jendela atau tab (seperti Firefox) bisa menampilkan dialog konfirmasi dan belum benar-benar keluar. Luna melaporkan hal itu ("masih berjalan, mungkin menunggu konfirmasi") dan menyarankan `close_window`, yang menutup satu jendela dan umumnya tidak memicu dialog keluar.
 
 Di Windows, `close_app` memakai `taskkill` tanpa `/F`, yang hanya meminta jendelanya menutup. Sebagian aplikasi mengabaikannya atau hanya bersembunyi ke tray; Luna lalu melapor "masih berjalan". Dua pengecualian:
 
@@ -66,13 +66,13 @@ Batasan:
 
 ## Hidup/matikan tool
 
-Di TUI dan CLI: `/tools` menampilkan status, `/tool off nama` dan `/tool on nama` mengubahnya. Tool yang dimatikan tidak ikut dikirim ke model (menghemat token) dan ditolak jika tetap dipanggil. Aktif tidak berarti diizinkan: tool aktif tetap lewat sistem izin.
+Di TUI, `/tools` membuka daftar: panah untuk memilih, `Space` atau Enter untuk hidup/mati, Esc selesai. Di CLI, `/tools` menampilkan status. Di keduanya `/tool off nama` dan `/tool on nama` juga bisa dipakai. Tool yang dimatikan tidak ikut dikirim ke model (menghemat token) dan ditolak jika tetap dipanggil. Aktif tidak berarti diizinkan: tool aktif tetap lewat sistem izin.
 
 Perintah ini tidak ada di Telegram, dan model tidak bisa mengubah status tool. Perubahan tidak disimpan; saat Luna dijalankan ulang semua tool kembali aktif.
 
 ### Profil
 
-Profil adalah nama untuk sekumpulan tool aktif, diatur lewat `profiles` dan `active_profile` di `config.json` (lihat [Konfigurasi](config.md)). `/profile` menampilkan daftar, `/profile nama` menggantinya, dan `/tool on|off` tetap bisa dipakai di atasnya. Profil mempersempit apa yang dilihat model; tool aktif tetap melewati sistem izin. Profil selain `["*"]` menyebut nama tool satu per satu, jadi tool baru (mis. `grep_files`) harus ditambahkan manual.
+Profil adalah nama untuk sekumpulan tool aktif, diatur lewat `profiles` dan `active_profile` di `config.json` (lihat [Konfigurasi](config.md)). `/profile` menampilkan daftar (di TUI bisa dipilih dengan panah dan Enter), `/profile nama` menggantinya, dan `/tool on|off` tetap bisa dipakai di atasnya. Profil mempersempit apa yang dilihat model; tool aktif tetap melewati sistem izin. Profil selain `["*"]` menyebut nama tool satu per satu, jadi tool baru (mis. `grep_files`) harus ditambahkan manual.
 
 Telegram memakai `active_profile` dari config saat start dan tidak bisa menggantinya. Pilihan profil lewat `/profile` tidak disimpan; saat restart Luna kembali ke `active_profile`.
 

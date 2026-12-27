@@ -47,3 +47,15 @@ TEST_CASE("doctor: simpan dua kali, .bak tertimpa") {
     CHECK(now["apps"].size() == 2);
     CHECK(bak["apps"].size() == 1);
 }
+
+#ifndef _WIN32
+TEST_CASE("close_app Linux: kandidat nama proses") {
+    using app_control::process_candidates;
+    CHECK(process_candidates("mintdrivers") ==
+          std::vector<std::string>{"mintdrivers", "mintdrivers.py", "mintdrivers.sh",
+                                   "mintdrivers-bin"});
+    // Dipotong di 15 karakter, tanpa duplikat.
+    CHECK(process_candidates("nama-yang-sangat-panjang") ==
+          std::vector<std::string>{"nama-yang-sanga"});
+}
+#endif

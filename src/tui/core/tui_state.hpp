@@ -3,11 +3,13 @@
 #include "tui/render/tui_render.hpp"
 #include "tui/render/tui_text.hpp"
 #include "memory/memory.hpp"
+#include "utils/config.hpp"
 
 #include <atomic>
 #include <mutex>
 #include <string>
 #include <vector>
+#include <utility>
 
 // Seluruh state TUI di satu tempat.
 struct TuiState {
@@ -25,6 +27,23 @@ struct TuiState {
     bool picker_confirm = false;              // Ctrl+D pertama sudah ditekan
     int picker_sel = 0;
     std::vector<SessionInfo> sessions;
+
+
+    bool model_open = false;                  // daftar model
+    int model_sel = 0;
+    int model_active = 0;
+    std::vector<ModelChoice> model_choices;
+    
+
+    bool profile_open = false;                // daftar profil
+    int profile_sel = 0;
+    int profile_active = -1;
+    std::vector<std::pair<std::string, std::string>> profile_choices;  // nama, keterangan
+
+
+    bool tool_open = false;                   // daftar tool
+    int tool_sel = 0;
+    std::vector<std::pair<std::string, bool>> tool_choices;  // nama, aktif
 
     // Hanya disentuh thread UI (event dan render): tanpa mutex.
     std::string input;
