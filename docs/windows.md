@@ -61,7 +61,7 @@ PATH ini hanya berlaku di jendela itu. Alternatifnya, salin `libcurl-x64.dll` (d
 
 Mode TUI butuh terminal sungguhan (Windows Terminal disarankan). Windows 10 versi 1809 ke atas diperkirakan perlu untuk warna ANSI; belum diuji di versi lain.
 
-Variabel lingkungan (PowerShell, hanya sesi ini): `$env:NINE_ROUTER_API_KEY="..."`, `$env:LUNA_ASSISTANT_BOT_TOKEN="..."`, `$env:LUNA_TOTP_SECRET="..."`. Permanen: `setx NAMA "nilai"`, lalu buka terminal baru.
+Variabel lingkungan (PowerShell, hanya sesi ini): `$env:NINE_ROUTER_API_KEY="..."`, `$env:LUNA_ASSISTANT_BOT_TOKEN="..."`, `$env:LUNA_TOTP_SECRET="..."`. Permanen: `.\luna.exe doctor`, menu **API key dan secret**, lalu buka terminal baru.
 
 ## Config di Windows
 

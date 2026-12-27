@@ -34,7 +34,7 @@ int run_doctor(const std::string& config_path) {
         std::cout << ".\n\n";
 
         const std::vector<std::string> items = {
-            "Cek API key dan secret",
+            "API key dan secret (lihat / isi / hapus)",
             "Tambah aplikasi",
             "Lihat aplikasi yang belum ditambahkan",
             "Keluar",
@@ -42,7 +42,7 @@ int run_doctor(const std::string& config_path) {
         while (std::cin) {
             const int pick = choose("Luna doctor", items);
             std::cout << "\n";
-            if (pick == 0) print_keys(cfg);
+            if (pick == 0) secrets_flow(cfg);
             else if (pick == 1) add_app_flow(config_path, cfg, apps);
             else if (pick == 2) missing_flow(config_path, cfg, apps);
             else break;  // Keluar, Esc, atau Ctrl+C

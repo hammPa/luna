@@ -46,3 +46,4 @@ Baris `ERROR` dan `WARN` yang tercetak berasal dari tes yang sengaja memicu kega
 | `test_config.cpp` | pemuatan config |
 | `test_commands.cpp` | perintah `/` |
 | `test_misc.cpp` | TOTP, pengingat, format OpenAI dan Telegram, URL, aturan path Windows |
+| `test_secrets.cpp` | penulisan `export` di file rc dan pembersihan input secret |

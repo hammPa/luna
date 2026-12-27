@@ -10,6 +10,7 @@ add_executable(luna_tests
     test_config.cpp
     test_commands.cpp
     test_misc.cpp
+    test_secrets.cpp
     ${CMAKE_SOURCE_DIR}/src/tools/path_guard.cpp
     ${CMAKE_SOURCE_DIR}/src/memory/memory.cpp
     ${CMAKE_SOURCE_DIR}/src/memory/sessions.cpp

@@ -120,7 +120,7 @@ Dari folder `build/`:
 ./luna                # TUI (bawaan)
 ./luna --cli          # CLI (SSH atau pipe)
 ./luna --telegram     # bot Telegram
-./luna doctor         # cek API key dan tambah aplikasi
+./luna doctor         # isi API key dan tambah aplikasi
 ./luna --help         # bantuan (juga -h)
 ```
 
@@ -170,7 +170,7 @@ TUI butuh terminal interaktif; untuk pipe pakai `--cli`, mis. `echo "halo" | ./l
 - [x] `grep_files` (cari isi file)
 - [x] Pengingat (tampil di TUI dan CLI; Telegram hanya mengelola)
 - [x] Windows (MinGW-w64)
-- [x] `doctor` (cek API key dan wizard tambah aplikasi)
+- [x] `doctor` (isi API key dan wizard tambah aplikasi)
 - [ ] Tool tambahan: kontrol media
 - [ ] `fetch_url` (baca isi halaman, dengan pengaman SSRF)
 - [ ] TUI: seleksi mouse otomatis.

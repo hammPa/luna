@@ -2,14 +2,12 @@
 
 #include "tui/render/tui_render.hpp"
 #include "tui/render/tui_text.hpp"
-#include "memory/memory.hpp"
-#include "utils/config.hpp"
+#include "tui/core/list_picker.hpp"
 
 #include <atomic>
 #include <mutex>
 #include <string>
 #include <vector>
-#include <utility>
 
 // Seluruh state TUI di satu tempat.
 struct TuiState {
@@ -23,27 +21,7 @@ struct TuiState {
     std::mutex notice_mu;          // melindungi notice (mutex sendiri agar tidak bentrok dengan mu)
     std::string notice;            // mis. "kena rate limit, coba ulang 1/2 dalam 14 dtk..."
 
-    bool picker_open = false;                 // daftar sesi
-    bool picker_confirm = false;              // Ctrl+D pertama sudah ditekan
-    int picker_sel = 0;
-    std::vector<SessionInfo> sessions;
-
-
-    bool model_open = false;                  // daftar model
-    int model_sel = 0;
-    int model_active = 0;
-    std::vector<ModelChoice> model_choices;
-    
-
-    bool profile_open = false;                // daftar profil
-    int profile_sel = 0;
-    int profile_active = -1;
-    std::vector<std::pair<std::string, std::string>> profile_choices;  // nama, keterangan
-
-
-    bool tool_open = false;                   // daftar tool
-    int tool_sel = 0;
-    std::vector<std::pair<std::string, bool>> tool_choices;  // nama, aktif
+    ListPicker picker;             // daftar sesi, model, profil, atau tool
 
     // Hanya disentuh thread UI (event dan render): tanpa mutex.
     std::string input;
