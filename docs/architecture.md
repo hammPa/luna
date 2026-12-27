@@ -21,7 +21,7 @@ luna/
     │       ├── files/    list_dir, read_file, create_file, patch_file, write_file,
     │       │             delete_file, search_files, send_file, create_dir, append_file,
     │       │             move_file, grep_files
-    │       ├── system/   get_time, open_url, open_app, close_app, calculator, system_info,
+    │       ├── system/   get_time, open_url, open_app, close_app, calculator, system_info, volume,
     │       │             reminder_tools (set/list/cancel)
     │       ├── window/   switch_workspace, list_windows, focus_window, close_window
     │       └── web/      weather, search_web

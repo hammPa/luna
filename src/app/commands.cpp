@@ -49,7 +49,7 @@ void cmd_facts(Memory& memory, std::ostream& out) {
 void cmd_clear(ChatSession& session, std::ostream& out) {
     try {
         session.clear();
-        out << "Riwayat dihapus. Fakta tetap tersimpan.\n\n";
+        out << "Sesi ini dihapus. Fakta tetap tersimpan.\n\n";
     } catch (const std::exception& e) {
         out << "Gagal menghapus riwayat: " << e.what() << '\n';
     }
@@ -159,7 +159,9 @@ void cmd_model(const std::string& arg, ModelSwitcher& models, std::ostream& out)
 }  // namespace
 
 bool handle_command(const std::string& line, Memory& memory, ChatSession& session,
-                    std::ostream& out, ToolRegistry* tools, ModelSwitcher* models){
+                    std::ostream& out, ToolRegistry* tools,
+                    ModelSwitcher* models, const ConfirmFn& confirm){
+    if (handle_session_command(line, memory, session, out, confirm)) return true;
     if (line.rfind("/remember ", 0) == 0) {
         cmd_remember(line.substr(10), memory, out);
         return true;
@@ -170,7 +172,7 @@ bool handle_command(const std::string& line, Memory& memory, ChatSession& sessio
     }
     if (line == "/start" || line == "/help") {
                 out << "Halo, saya Luna. Kirim pesan biasa untuk ngobrol atau menjalankan tool.\n"
-            "Perintah: /remember kunci=nilai, /facts, /clear, /ctx\n";
+            "Perintah: /new, /session, /remember kunci=nilai, /facts, /clear, /ctx\n";
             if (tools) out << "Tool: /tools, /tool on|off nama, /profile [nama]\n";
             if (models) out << "Model: /model [nomor]\n";
             if (tools || models) out << "Keluar: exit\n";

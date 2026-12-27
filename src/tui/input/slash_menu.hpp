@@ -12,9 +12,11 @@ struct SlashCmd {
 // Samakan daftar ini dengan perintah yang dikenal handle_command.
 inline const std::vector<SlashCmd>& slash_commands() {
     static const std::vector<SlashCmd> v = {
+        {"/new",      "mulai sesi baru", false},
+        {"/session",  "daftar sesi: buka atau hapus", false},
         {"/remember", "simpan fakta: /remember kunci=nilai", true},
         {"/facts",    "tampilkan fakta tersimpan", false},
-        {"/clear",    "hapus riwayat chat (fakta tetap)", false},
+        {"/clear",    "hapus sesi ini (fakta tetap)", false},
         {"/help",     "bantuan", false},
         {"/ctx",      "ukuran konteks yang terpakai", false},
         {"/tools",    "daftar tool dan statusnya", false},

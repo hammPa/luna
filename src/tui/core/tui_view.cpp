@@ -6,6 +6,7 @@
 #include "tui/tui_prompter.hpp"
 #include "tui/render/tui_render.hpp"
 #include "tui/core/tui_state.hpp"
+#include "tui/core/session_picker.hpp"
 
 #include "ftxui/screen/terminal.hpp"
 
@@ -60,6 +61,8 @@ Element render_screen(TuiState& st, ChatSession& session, TuiPrompter& prompter,
     body.push_back(input_bar(std::move(input_el), st.busy));
     body.push_back(hint_bar(st.scroll, st.busy));
     Element main = vbox(std::move(body));
+
+    if (st.picker_open) return dbox({main, session_picker_view(st)});
 
     TuiPrompter::Request req;
     if (prompter.pending(&req)) {

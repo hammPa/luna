@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 #include <atomic>
+#include <cstdint>
 #include <functional>
 
 // Satu pemanggilan tool, untuk ditampilkan UI. status: "ok" | "gagal" | "ditolak".
@@ -53,6 +54,11 @@ public:
     // Hapus riwayat di RAM dan database. Fakta tidak disentuh.
     void clear();
 
+    // Mulai sesi kosong, buka sesi lama, atau hapus sesi. Hanya saat tidak ada giliran.
+    void new_session();
+    bool open_session(std::int64_t id);
+    bool delete_session(std::int64_t id);
+
     // Ganti backend (ganti model saat berjalan). Hanya panggil saat tidak ada
     // giliran yang berjalan. Backend lama boleh dibuang setelah ini kembali.
     // max_context dan history_limit ikut berubah lewat cfg yang dirujuk.
@@ -69,6 +75,7 @@ public:
 
 private:
     void trim_history();
+    void reload();
     void save_turn(const std::string& user, const std::string& reply);
     std::string build_system_prompt();
 

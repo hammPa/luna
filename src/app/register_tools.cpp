@@ -12,6 +12,7 @@ void register_basic_tools(ToolRegistry& registry) {
     registry.add(std::make_unique<OpenUrlTool>());
     registry.add(std::make_unique<CalculatorTool>());
     registry.add(std::make_unique<SystemInfoTool>());
+    if (volume::available()) registry.add(std::make_unique<VolumeTool>());
 }
 
 void register_window_tools(ToolRegistry& registry, bool telegram_mode) {

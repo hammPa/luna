@@ -3,6 +3,7 @@
 ## Keamanan dan privasi
 
 - Tool `read_file`, `send_file`, `move_file`, dan `delete_file` menolak file rahasia berdasarkan nama dan folder. Isi file tidak diperiksa, jadi rahasia di file bernama biasa tetap bisa terbaca.
+- Semua sesi tersimpan di `memory.db` sampai kamu hapus. Cadangan saat upgrade (`memory.db.bak-*.db`) masih memuat riwayat lama; hapus kalau sudah tidak perlu.
 - Jangan commit `config.json` yang berisi ID pribadi, `memory.db`, atau secret apa pun. Commit `config.example.json` saja.
 - Pesan, isi file yang dibaca tool, daftar jendela, hasil pencarian, dan hasil cuaca dikirim ke provider LLM yang kamu pilih, dan lewat server Telegram (atau proxy-mu) jika memakai mode Telegram.
 - Kata kunci pencarian dikirim ke provider pencarian (Tavily); nama kota untuk `weather` dikirim ke Open-Meteo. Hindari menaruh data pribadi di kata kunci.

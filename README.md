@@ -2,34 +2,17 @@
 
 Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmuka TUI. Luna bisa ngobrol, mengingat hal tentangmu, menjalankan tool (file, aplikasi, URL, workspace dan jendela desktop, kirim file), dan bisa dikendalikan dari HP lewat bot Telegram, dengan sistem izin berlapis supaya aksi berbahaya tidak jalan sembarangan.
 
-**Versi saat ini: 1.6.8**
+**Versi saat ini: 1.6.9**
 
-[Riwayat versi](CHANGELOG.md)
+Lihat daftar lengkap riwayat versi di [Riwayat versi](CHANGELOG.md)
 
 ## Fitur
 
 - **Antarmuka TUI** (FTXUI): layar chat satu halaman, kotak izin interaktif, indikator saat menunggu jawaban. Mode `--cli` tetap tersedia untuk SSH dan pipe.
 - **Backend AI agnostik**: semua provider yang kompatibel dengan OpenAI API (OpenAI, Mistral, Groq, DeepSeek, OpenRouter, router seperti 9router) dan model lokal lewat Ollama. Banyak provider dan model didaftarkan di `config.json`; ganti dengan mengubah `active`, tanpa rebuild.
-- **Memori jangka panjang** (SQLite): riwayat chat dan fakta permanen tentangmu.
-- **Tool calling**: model memanggil tool yang kamu daftarkan.
-- **Permission gate**: setiap tool punya tingkat risiko; yang berisiko ditanyakan dulu.
-- **Hidup/matikan tool**: `/tools` dan `/tool on|off nama` di TUI dan CLI. Tool yang dimatikan tidak dikirim ke model, jadi hemat token.
-- **Profil tool**: kumpulan tool aktif yang diberi nama di `config.json` (mis. `file`, `jendela`), diganti dengan `/profile nama`. Hemat token karena hanya tool yang perlu yang dikirim ke model.
-- **Ganti model saat berjalan**: `/model` menampilkan semua pasangan provider dan model di config, `/model nomor` berpindah tanpa restart. Riwayat tetap dipakai; jika gagal (mis. API key belum di-export), model lama tetap aktif.
-- **Kontrol desktop Hyprland**: pindah workspace, lihat jendela yang terbuka, pindah fokus, dan tutup satu jendela atau seluruh aplikasi.
-- **Mode Telegram**: kendalikan Luna dari HP dengan allowlist user, persetujuan y/n, dan kode TOTP untuk aksi berbahaya. Mendukung reverse proxy.
-- **Cuaca dan pencarian web**: `weather` (tanpa API key) dan `search_web` lewat provider yang bisa diganti. Hasil web ditandai sebagai data tak tepercaya.
-- **Log ke file**: riwayat aktivitas (panggilan LLM, aksi tool, aktivitas Telegram) tersimpan sebagai metadata, tanpa isi pesan.
-- Indikator konteks: seberapa penuh percakapan terhadap `max_context`, di header TUI dan setelah tiap balasan di CLI
-- **Render markdown**: tebal, miring, kode, daftar, judul, dan blok kode berbahasa di TUI, CLI, dan Telegram; tombol batal giliran dan /copy.
-- **Kalkulator dan info sistem**: `calculator` dan `system_info` (memori, CPU, disk, baterai, uptime), keduanya Safe dan tanpa program luar.
-- **Tool file lengkap**: selain baca, buat, ubah, dan hapus, kini ada `create_dir`, `append_file`, dan `move_file` (tidak menimpa), semuanya dibatasi workspace dan sistem izin.
-- **Retry rate limit**: request yang kena rate limit (429) dicoba ulang otomatis (maks 2 kali, tunggu sampai 20 detik). Di TUI dan CLI ada indikator "coba ulang N/2 dalam X dtk", dan Esc / Ctrl+C tetap bisa membatalkan. Byte UTF-8 rusak tidak lagi menggagalkan giliran.
-- **Aktivitas tool di layar**: selama tool berjalan, baris `luna` menampilkan "menjalankan nama_tool...". Setelah selesai, satu baris `info` mencatat hasilnya (`✓ nama · N ms`, `✗ nama · gagal`, atau `✗ nama · ditolak`) di TUI dan CLI.
-- **Cari isi file**: `grep_files` mencari teks di dalam isi file workspace dan subfolder (teks biasa, bukan regex). Hanya membaca, dan melewati file biner, symlink, serta file rahasia.
-- **Pengingat**: `set_reminder`, `list_reminders`, `cancel_reminder`. Saat jatuh tempo, teksnya tampil di layar TUI dan CLI tanpa memanggil model. Dari Telegram, pengingat bisa dibuat, dilihat, dan dibatalkan, tapi tidak dikirim ke Telegram. Hanya berbunyi selagi Luna terbuka.
-- **Doctor**: `luna doctor` membuka menu untuk mengecek API key yang sudah atau belum diset (nilainya tidak dicetak), mencari dan menambah aplikasi ke `apps`, dan menggulir daftar aplikasi yang belum ditambahkan.
-- **File rahasia terlindungi**: `read_file`, `move_file`, dan `delete_file` menolak file seperti `.env`, `*.key`, `*.db`, dan `config.json`.
+- **Sesi percakapan**: `/new` untuk obrolan baru, `/session` untuk membuka atau menghapus obrolan lama. Fakta dan pengingat berlaku di semua sesi.
+
+Lihat daftar lengkap seluruh fitur di [Fitur Lengkap](docs/features.md)
 
 ## Instal
 
@@ -59,9 +42,13 @@ Untuk memperbarui, jalankan perintah instal lagi; config tidak ditimpa.
 
 **Menghapus** (config dan data tidak ikut dihapus):
 
+**Linux** (butuh `curl` dan libcurl):
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hammPa/luna/main/uninstall.sh | bash
 ```
+
+**Windows** (PowerShell):
 
 ```powershell
 irm https://raw.githubusercontent.com/hammPa/luna/main/uninstall.ps1 | iex
@@ -90,6 +77,7 @@ Program pendukung (opsional; tool terkait hanya aktif jika programnya ada):
 | `pkill`, `pgrep` (paket `procps`) | `close_app` |
 | `hyprctl` | `switch_workspace`, `list_windows`, `focus_window`, `close_window` (hanya di dalam sesi Hyprland) |
 | `oathtool` | TOTP (`sudo apt install oathtool`) |
+| `wpctl` (WirePlumber/PipeWire) | `volume` |
 
 Opsional: akun penyedia pencarian (saat ini Tavily) agar `search_web` aktif. `weather` tidak butuh akun.
 
@@ -97,7 +85,7 @@ Opsional: akun penyedia pencarian (saat ini Tavily) agar `search_web` aktif. `we
 
 | | |
 |---|---|
-| OS | Linux, atau Windows (diuji di Windows 11) |
+| OS | Linux (diuji di Mint 22.04 dan Debian 13 Trixie), atau Windows (diuji di Windows 11) |
 | RAM untuk Luna | sekitar 15 MB (diukur di Linux), di luar model |
 | Model cloud | koneksi internet |
 | Model lokal 3-4B (Ollama) | disarankan RAM 8 GB |
@@ -152,6 +140,7 @@ TUI butuh terminal interaktif; untuk pipe pakai `--cli`, mis. `echo "halo" | ./l
 - [Arsitektur dan cara menambah tool/backend](docs/architecture.md)
 - [Keamanan, privasi, keterbatasan](docs/security.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [Fitur Lengkap](docs/features.md)
 - [Windows](docs/windows.md).
 
 ## Roadmap
@@ -172,6 +161,8 @@ TUI butuh terminal interaktif; untuk pipe pakai `--cli`, mis. `echo "halo" | ./l
 - [x] Config `providers` dengan banyak model
 - [x] Ganti model saat berjalan (`/model`)
 - [x] `calculator` dan `system_info`
+- [x] Sesi percakapan (`/new`, `/session`)
+- [x] Tool `volume`
 - [x] `create_dir`, `append_file`, `move_file`
 - [x] Retry otomatis rate limit (429) dengan indikator, tahan UTF-8 rusak
 - [x] TUI dan CLI: aktivitas tool di layar
@@ -179,7 +170,7 @@ TUI butuh terminal interaktif; untuk pipe pakai `--cli`, mis. `echo "halo" | ./l
 - [x] Pengingat (tampil di TUI dan CLI; Telegram hanya mengelola)
 - [x] Windows (MinGW-w64)
 - [x] `doctor` (cek API key dan wizard tambah aplikasi)
-- [ ] Tool tambahan: kontrol volume dan media
+- [ ] Tool tambahan: kontrol media
 - [ ] `fetch_url` (baca isi halaman, dengan pengaman SSRF)
 - [ ] TUI: seleksi mouse otomatis.
 - [ ] Streaming balasan

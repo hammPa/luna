@@ -53,6 +53,9 @@ add_executable(luna
     src/tui/input/input_history.cpp
     src/tui/input/copy_command.cpp
     src/app/doctor/doctor.cpp
+    src/memory/sessions.cpp
+    src/app/session_commands.cpp
+    src/tui/core/session_picker.cpp
 )
 
 target_include_directories(luna PRIVATE
@@ -80,7 +83,7 @@ else()
 endif()
 
 if(WIN32)
-    target_link_libraries(luna PRIVATE bcrypt)
+    target_link_libraries(luna PRIVATE bcrypt ole32)
 endif()
 
 
