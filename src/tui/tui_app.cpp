@@ -8,6 +8,7 @@
 #include "tui/tui_prompter.hpp"
 #include "tui/core/tui_state.hpp"
 #include "tui/core/tui_view.hpp"
+#include "tui/core/session_picker.hpp"
 #include "tools/tool_registry.hpp"
 #include "memory/reminders.hpp"
 #include "utils/log.hpp"
@@ -47,8 +48,14 @@ int run_tui(ChatSession& session, Memory& memory, TuiPrompter& prompter,
         st.add("info", format_tool_event(e));
         refresh();
     });
+
+    try {
+        show_session(st, memory);
+    } catch (const std::exception& e) {
+        logger::warn("db", std::string("gagal menampilkan sesi: ") + e.what());
+    }
     st.add("info", "Riwayat dimuat: " + std::to_string(session.history_size()) +
-                   " pesan. Perintah: /remember kunci=nilai, /facts, /clear, exit");
+                   " pesan. Perintah: /new, /session, /help, exit");
 
     InputOption input_opt;
     input_opt.cursor_position = &st.cursor;

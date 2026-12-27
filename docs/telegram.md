@@ -58,6 +58,10 @@ Daftarkan secret ke app authenticator (input manual, TOTP, SHA1, 6 digit, 30 det
 
 Kode berlaku sekali pakai, 3 kali salah mengunci 10 menit, dan secret dikirim ke `oathtool` lewat stdin (tidak terlihat di `ps`).
 
+## Sesi
+
+Telegram punya daftar sesi sendiri, terpisah dari TUI dan CLI. `/new` membuat sesi baru, `/session` menampilkan daftar, `/session nomor` membukanya. Menghapus sesi belum bisa dari Telegram.
+
 ## Deploy di cloud (catatan)
 
 Luna bisa dijalankan di server (Docker, Railway, VPS) hanya sebagai bot chat. Hal yang perlu diperhatikan:

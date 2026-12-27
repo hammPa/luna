@@ -8,6 +8,7 @@
 #include "tui/input/clipboard.hpp"
 #include "tui/input/input_history.hpp"
 #include "tui/input/copy_command.hpp"
+#include "tui/core/session_picker.hpp"
 #include "utils/cancel.hpp"
 
 #include <algorithm>
@@ -98,14 +99,20 @@ bool handle_submit(const Event& e, TuiDeps& d) {
 
     st.scroll = 0;   // kirim pesan = kembali ke bawah
     st.add("user", msg);
-    
+
     if (msg == "/copy" || msg == "/copy code") {
         do_copy(st, msg == "/copy code");
+        return true;
+    }
+    if (msg == "/session") {
+        open_session_picker(d);
         return true;
     }
     if (msg[0] == '/') {
         std::ostringstream out;
         bool handled = false;
+        const auto before = d.memory.current_session();
+        const bool is_new = (msg == "/new");
         try {
             handled = handle_command(msg, d.memory, d.session, out, &d.tools, d.models);
         } catch (const std::exception& ex) {
@@ -113,6 +120,8 @@ bool handle_submit(const Event& e, TuiDeps& d) {
             handled = true;
         }
         if (handled) {
+            // Sesi berganti: layar ikut berganti.
+            if (is_new || before != d.memory.current_session()) show_session(st, d.memory);
             st.add("info", trim(out.str()));
             return true;
         }
@@ -123,7 +132,7 @@ bool handle_submit(const Event& e, TuiDeps& d) {
     d.worker = std::thread([&d, msg] {
         std::string role = "luna";
         std::string reply;
-                try {
+        try {
             reply = d.session.send(msg);
         } catch (const CancelledError&) {
             role = "info";
@@ -148,6 +157,10 @@ bool handle_submit(const Event& e, TuiDeps& d) {
 bool handle_event(const Event& e, TuiDeps& d) {
     if (e == Event::Custom) return false;
     if (handle_permission(e, d)) return true;
+    if (d.st.picker_open) {
+        handle_session_picker(e, d);
+        return true;
+    }
     if (handle_cancel(e, d)) return true;
 
     // Jika teks sudah diedit setelah dipanggil dari riwayat, berhenti menelusuri.

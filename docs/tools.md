@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `get_time` | Tanggal dan jam sekarang | Safe | selalu |
 | `calculator` | Hitung ekspresi: `+ - * / % ^`, kurung, `pi`, `e`, `sqrt`, `abs`, `sin`, `cos`, `tan` (radian), `log`, `ln`, `floor`, `ceil`, `round`, `min`, `max`. Maks 200 karakter | Safe | selalu |
+| `volume` | Volume output utama. `action`: `get`, `set`, `up`, `down`, `mute`, `unmute`; `value` 0-100 (`up`/`down` bawaan 10) | Safe | Linux: `wpctl` ada; Windows: selalu |
 | `system_info` | Memori, beban CPU, disk `/`, baterai, uptime. Argumen `section`: `all`, `memory`, `cpu`, `disk`, `battery`, `uptime`. Tanpa hostname | Safe | selalu |
 | `list_dir` | Isi folder workspace | Safe | `allowed_dirs` terisi |
 | `read_file` | Baca file teks (maks 64 KB, tolak file biner) | Safe | `allowed_dirs` terisi |
@@ -92,7 +93,7 @@ Semua tool lewat satu gerbang di `ToolRegistry::run`; tool tidak bisa melewatiny
 
 | Risiko | Contoh | Perilaku default |
 |---|---|---|
-| Safe | `get_time`, `calculator`, `system_info`, `read_file`, `list_dir`, `switch_workspace`, `list_windows`, `focus_window`, `search_files`, `grep_files`, `weather`, `search_web`, `list_reminders` | Langsung jalan |
+| Safe | `get_time`, `calculator`, `system_info`, `volume`, `read_file`, `list_dir`, `switch_workspace`, `list_windows`, `focus_window`, `search_files`, `grep_files`, `weather`, `search_web`, `list_reminders` | Langsung jalan |
 | Write | `create_file`, `patch_file`, `create_dir`, `append_file`, `move_file`, `set_reminder`, `cancel_reminder` | Tanya; boleh "always" untuk sesi ini (hanya di TUI dan Cli) |
 | Destructive | menimpa file, `delete_file`, `close_app`, `close_window` | Selalu tanya, **tanpa "always"** |
 | Execute | `open_url`, `open_app` | Selalu tanya, **tanpa "always"** |

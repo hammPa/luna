@@ -135,7 +135,8 @@ bool start_app(App& app, const std::string& config_path, Mode mode) {
         
         
         app.backend = create_backend(app.cfg);
-        app.memory = std::make_unique<Memory>(app.cfg.memory_db);
+        app.memory = std::make_unique<Memory>(app.cfg.memory_db,
+                                              mode == Mode::Telegram ? "telegram" : "local");
         app.reminders = std::make_unique<Reminders>(app.cfg.memory_db);
         app.search_provider = make_search_provider(app.cfg);
 

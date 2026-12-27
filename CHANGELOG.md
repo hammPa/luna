@@ -1,5 +1,8 @@
 # Riwayat versi
 
+## 1.6.9
+Sesi percakapan (`/new`, `/session`, hapus sesi) di TUI, CLI, dan Telegram, serta tool `volume`.
+
 ## 1.6.8
 Menu `doctor` yang bisa dipilih, `--help`, skrip uninstall, dan perlindungan file rahasia di `read_file`, `move_file`, dan `delete_file`.
 

@@ -6,7 +6,6 @@
 
 #include <chrono>
 #include <ctime>
-#include <iostream>
 #include <string>
 #include <utility>
 
@@ -89,7 +88,8 @@ std::string ChatSession::build_system_prompt() {
     try {
         facts = memory_.all_facts();
     } catch (const std::exception& e) {
-        std::cerr << "Peringatan: gagal membaca fakta: " << e.what() << '\n';
+        // std::cerr << "Peringatan: gagal membaca fakta: " << e.what() << '\n';
+        logger::warn("db", std::string("gagal membaca fakta: ") + e.what());
     }
     if (!facts.empty()) {
         out += "\n\nFakta tentang pengguna:\n";
@@ -104,10 +104,10 @@ void ChatSession::save_turn(const std::string& user, const std::string& reply) {
     // Hanya user dan jawaban akhir yang disimpan. Pesan perantara tool
     // hidup di RAM selama giliran ini. Gagal simpan tidak mematikan chat.
     try {
-        memory_.add_message(make_msg("user", user));
-        memory_.add_message(make_msg("assistant", reply));
+        memory_.add_turn(user, reply);
     } catch (const std::exception& e) {
-        std::cerr << "Peringatan: gagal menyimpan ke database: " << e.what() << '\n';
+        logger::warn("db", std::string("gagal menyimpan: ") + e.what());
+        if (notice_) notice_("gagal menyimpan ke database, lihat log");
     }
 }
 
@@ -237,6 +237,31 @@ void ChatSession::clear() {
     memory_.clear_messages();   // DB dulu: kalau gagal, RAM tidak berubah
     history_.resize(1);         // sisakan system prompt di indeks 0
     ctx_used_ = -1;             // konteks sudah kosong; angka lama tidak berlaku
+}
+
+// Ganti isi RAM dengan riwayat sesi aktif.
+void ChatSession::reload() {
+    history_.resize(1);
+    ctx_used_ = -1;
+    load();
+}
+
+void ChatSession::new_session() {
+    memory_.new_session();
+    reload();
+}
+
+bool ChatSession::open_session(std::int64_t id) {
+    if (!memory_.open_session(id)) return false;
+    reload();
+    return true;
+}
+
+bool ChatSession::delete_session(std::int64_t id) {
+    const bool active = (id == memory_.current_session());
+    if (!memory_.delete_session(id)) return false;
+    if (active) reload();
+    return true;
 }
 
 void ChatSession::set_backend(LLMBackend& backend) {

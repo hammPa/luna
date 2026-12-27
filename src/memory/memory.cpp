@@ -1,7 +1,7 @@
 #include "memory/memory.hpp"
 
-Memory::Memory(const std::string& db_path)
-    : db_(db_path, SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE, 2000) {
+Memory::Memory(const std::string& db_path, const std::string& channel)
+    : db_(db_path, SQLite::OPEN_READWRITE | SQLite::OPEN_CREATE, 2000), channel_(channel) {
     db_.exec(R"(
         CREATE TABLE IF NOT EXISTS messages (
             id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -16,15 +16,11 @@ Memory::Memory(const std::string& db_path)
             updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
     )");
-}
+    migrate(db_path);
 
-void Memory::add_message(const Message& m) {
-    SQLite::Statement st(
-        db_, "INSERT INTO messages (role, content, name) VALUES (?, ?, ?)");
-    st.bind(1, m.role);  // indeks bind mulai dari 1
-    st.bind(2, m.content);
-    st.bind(3, m.name);
-    st.exec();
+    // Lanjutkan sesi terakhir.
+    const auto all = list_sessions();
+    if (!all.empty()) current_ = all.front().id;
 }
 
 std::vector<Message> Memory::load_recent(std::size_t limit) {
@@ -32,10 +28,12 @@ std::vector<Message> Memory::load_recent(std::size_t limit) {
     SQLite::Statement st(db_, R"(
         SELECT role, content, name FROM (
             SELECT id, role, content, name FROM messages
+            WHERE session_id = ?
             ORDER BY id DESC LIMIT ?
         ) ORDER BY id ASC
     )");
-    st.bind(1, static_cast<int>(limit));
+    st.bind(1, current_);
+    st.bind(2, static_cast<int>(limit));
 
     std::vector<Message> out;
     while (st.executeStep()) {
@@ -77,5 +75,5 @@ std::vector<std::pair<std::string, std::string>> Memory::all_facts() {
 }
 
 void Memory::clear_messages() {
-    db_.exec("DELETE FROM messages");
+    if (current_ != 0) delete_session(current_);
 }

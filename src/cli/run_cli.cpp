@@ -33,7 +33,7 @@ int run_cli(const LLMBackend& backend, const Config& cfg,
             ModelSwitcher& models, Reminders* reminders) {
     std::cout << "Backend: " << backend.name() << " | Model: " << cfg.model
               << " | Riwayat dimuat: " << session.history_size() << " pesan"
-              << "\nPerintah: /remember kunci=nilai, /facts, exit\n";
+              << "\nPerintah: /new, /session, /help, exit\n";
 
     g_cancel = session.cancel_flag();
     session.set_notice([](const std::string& m) {
@@ -43,6 +43,13 @@ int run_cli(const LLMBackend& backend, const Config& cfg,
         std::cout << "\x1b[2m" << format_tool_event(e) << "\x1b[0m\n" << std::flush;
     });
     install_sigint_handler(on_sigint);
+
+    // Untuk /session delete.
+    const ConfirmFn confirm = [](const std::string& question) {
+        std::cout << question << " [y/N] " << std::flush;
+        std::string answer;
+        return std::getline(std::cin, answer) && (answer == "y" || answer == "Y");
+    };
 
     std::string line;
     while (true) {
@@ -62,7 +69,7 @@ int run_cli(const LLMBackend& backend, const Config& cfg,
         if (line.empty()) continue;
 
         if (line[0] == '/' &&
-            handle_command(line, memory, session, std::cout, &tools, &models)) continue;
+            handle_command(line, memory, session, std::cout, &tools, &models, confirm)) continue;
 
         g_busy = 1;
         try {

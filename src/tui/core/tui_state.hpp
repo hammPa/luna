@@ -2,6 +2,7 @@
 
 #include "tui/render/tui_render.hpp"
 #include "tui/render/tui_text.hpp"
+#include "memory/memory.hpp"
 
 #include <atomic>
 #include <mutex>
@@ -19,6 +20,11 @@ struct TuiState {
     std::atomic<bool> cancelling{false};   // Esc sudah ditekan untuk giliran ini
     std::mutex notice_mu;          // melindungi notice (mutex sendiri agar tidak bentrok dengan mu)
     std::string notice;            // mis. "kena rate limit, coba ulang 1/2 dalam 14 dtk..."
+
+    bool picker_open = false;                 // daftar sesi
+    bool picker_confirm = false;              // Ctrl+D pertama sudah ditekan
+    int picker_sel = 0;
+    std::vector<SessionInfo> sessions;
 
     // Hanya disentuh thread UI (event dan render): tanpa mutex.
     std::string input;

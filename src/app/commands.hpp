@@ -2,6 +2,7 @@
 
 #include "memory/memory.hpp"
 #include "app/chat_session.hpp"
+#include "app/session_commands.hpp"
 
 #include <iosfwd>
 #include <string>
@@ -16,4 +17,4 @@ class ModelSwitcher;
 
 bool handle_command(const std::string& line, Memory& memory, ChatSession& session,
                     std::ostream& out, ToolRegistry* tools = nullptr,
-                    ModelSwitcher* models = nullptr);
+                    ModelSwitcher* models = nullptr, const ConfirmFn& confirm = {});

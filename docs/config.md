@@ -94,7 +94,7 @@ Path relatif di dalam config dihitung dari folder config. Jangan masukkan folder
 |---|---|
 | `active` | Pasangan `{"provider": "...", "model": "..."}` yang dipakai. Wajib. Harus terdaftar di `providers` |
 | `providers` | Nama provider → `backend` (saat ini hanya `openai`), `base_url` (tanpa `/chat/completions`), `api_key_env` (**nama** env var, bukan key-nya), `timeout_sec` (batas waktu request HTTP), dan `models`. Semua wajib |
-| `providers.X.models` | Nama model → `max_context` (batas konteks untuk indikator; samakan dengan konteks nyata model, belum dipakai memangkas riwayat) dan `history_limit` (jumlah pesan riwayat yang dikirim). Keduanya wajib. Nama model string bebas (boleh memuat `/` atau `:`), dikirim ke provider apa adanya |
+| `providers.X.models` | Nama model → `max_context` (batas konteks untuk indikator; samakan dengan konteks nyata model, belum dipakai memangkas riwayat) dan `history_limit` (dihitung per sesi; jumlah pesan riwayat yang dikirim). Keduanya wajib. Nama model string bebas (boleh memuat `/` atau `:`), dikirim ke provider apa adanya |
 | `system_prompt` | Aturan umum Luna. Waktu sekarang dan fakta ditambahkan otomatis |
 | `memory_db` | Path file SQLite. Kosong = `~/.local/share/luna/memory.db` (Windows: `%LOCALAPPDATA%\luna\memory.db`). Relatif = dari folder config. `~` tidak diperluas |
 | `allowed_dirs` | Folder yang boleh disentuh tool file. Entri pertama = workspace utama. **Kosong = tool file tidak aktif.** Pakai path lengkap (`~` tidak diperluas) |

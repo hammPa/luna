@@ -44,7 +44,11 @@ Hal yang perlu diketahui:
 |---|---|
 | `/remember kunci=nilai` | Simpan fakta permanen, mis. `/remember nama=Budi` |
 | `/facts` | Tampilkan semua fakta |
-| `/clear` | Hapus riwayat percakapan (RAM dan database). **Fakta tidak ikut terhapus** |
+| `/new` | Mulai sesi baru. Sesi baru disimpan setelah balasan pertama |
+| `/session` | TUI: daftar sesi (panah, Enter buka, `Ctrl+D` 2x hapus, Esc tutup). CLI: tampilkan daftar |
+| `/session nomor` | Buka sesi itu |
+| `/session delete nomor` | Hapus sesi (CLI saja, dengan konfirmasi y/N) |
+| `/clear` | Hapus **sesi yang aktif** (RAM dan database). **Fakta tidak ikut terhapus** |
 | `/start`, `/help` | Bantuan singkat; daftarnya menyesuaikan antarmuka (di Telegram tanpa `/tool`, `/profile`, `/model`) |
 | `/ctx` | tampilkan ukuran konteks yang terpakai |
 | `/tools` | Daftar semua tool dan statusnya (`[on ]`/`[off]`) |
@@ -58,6 +62,13 @@ Hal yang perlu diketahui:
 | `exit` / `quit` | Keluar (TUI dan CLI). Di CLI juga Ctrl+D; di TUI juga Ctrl+C |
 
 Fakta otomatis disisipkan ke system prompt di setiap giliran, jadi tidak terpotong oleh `history_limit`. `/clear` berguna kalau model mulai meniru jawaban lama yang sudah basi.
+
+## Sesi
+
+- Judul sesi diambil dari pesan pertama. Fakta dan pengingat berlaku di semua sesi.
+- Saat start, Luna melanjutkan sesi yang terakhir dipakai mengobrol.
+- `history_limit` berlaku untuk pesan di sesi yang aktif. TUI menampilkan sampai 50 pesan terakhir.
+- Database lama dicadangkan menjadi `memory.db.bak-<angka>.db`, lalu riwayatnya masuk sesi "Chat lama".
 
 ## Indikator konteks
 

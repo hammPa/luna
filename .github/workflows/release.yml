@@ -1,0 +1,78 @@
+name: release
+
+on:
+  push:
+    branches: ["fitur/**"]   # tes build saja, tanpa release
+    tags: ["v*"]             # build lalu buat draft release
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dependensi
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev
+          git clone --depth 1 -b 3.3.2 https://github.com/SRombauts/SQLiteCpp third_party/SQLiteCpp
+          git clone --depth 1 -b v6.1.9 https://github.com/ArthurSonzogni/FTXUI third_party/FTXUI
+          curl -fsSL --create-dirs -o third_party/nlohmann/json.hpp https://github.com/nlohmann/json/releases/download/v3.11.3/json.hpp
+      - name: Build paket
+        run: bash package.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist/luna-linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dependensi
+        shell: pwsh
+        run: |
+          git clone --depth 1 -b 3.3.2 https://github.com/SRombauts/SQLiteCpp third_party/SQLiteCpp
+          git clone --depth 1 -b v6.1.9 https://github.com/ArthurSonzogni/FTXUI third_party/FTXUI
+          New-Item -ItemType Directory -Force third_party/nlohmann | Out-Null
+          Invoke-WebRequest https://github.com/nlohmann/json/releases/download/v3.11.3/json.hpp -OutFile third_party/nlohmann/json.hpp
+          curl.exe -fsSL -o curl.zip "https://curl.se/windows/latest.cgi?p=win64-mingw.zip"
+          Expand-Archive curl.zip -DestinationPath curl-tmp
+          Move-Item (Get-ChildItem curl-tmp -Directory)[0].FullName curl-dir
+      - name: Build paket
+        shell: pwsh
+        env:
+          CC: gcc
+          CXX: g++
+        run: |
+          $env:PATH = "C:\mingw64\bin;$env:PATH"
+          g++ --version
+          ./package.ps1 -CurlDir "$PWD\curl-dir" -MingwBin "C:\mingw64\bin"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/luna-windows-x86_64.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Buat draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: >
+          gh release create "$TAG" dist/*
+          --repo "$GITHUB_REPOSITORY" --draft --verify-tag
+          --title "Luna ${TAG#v}" --notes "Isi catatan rilis."
