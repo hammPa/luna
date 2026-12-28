@@ -10,7 +10,12 @@
 | `TAVILY_API_KEY` | API key pencarian web (opsional; nama bisa diubah lewat `search.api_key_env`) |
 
 Tambahkan ke `~/.zshrc` atau `~/.bashrc`, lalu `source`.
-Cek mana yang sudah atau belum diset: `./luna doctor`.
+Cek dan isi lewat `./luna doctor`, menu **API key dan secret**:
+
+- **Linux:** ditulis sebagai `export` di `~/.zshrc` atau `~/.bashrc` (sesuai `$SHELL`). Key baru masuk blok `# >>> luna >>>`. Key yang sudah ada di luar blok diedit di barisnya setelah konfirmasi, tanpa dibuat salinan. Sebelum menulis, file dicadangkan ke `<file>.luna.bak`.
+- **Windows:** disimpan sebagai environment variable user.
+
+Terminal yang sudah terbuka belum melihat nilai baru: jalankan `source ~/.zshrc` atau buka terminal baru. Shell selain zsh dan bash belum didukung. Service systemd tidak membaca file rc.
 
 ## `config.json`
 

@@ -1,5 +1,20 @@
 # Riwayat versi
 
+## 1.6.10
+Daftar pilihan di TUI, pengisian secret dari `doctor`, tes otomatis (doctest, opsi `LUNA_BUILD_TESTS`), dan perbaikan bug:
+
+- TUI: `/model` dan `/profile` membuka daftar pilihan (panah dan Enter). `/model nomor` dan `/profile nama` tetap berfungsi.
+- TUI: `/tools` membuka daftar tool; `Space` menghidupkan atau mematikan. `/tool on|off nama` tetap berfungsi.
+- Linux: `close_app` juga menutup aplikasi yang nama prosesnya berakhiran `.py`, `.sh`, atau `-bin`, dan pesannya lebih jelas kalau proses tidak ditemukan.
+- `doctor`: API key dan secret bisa diisi, diubah, dan dihapus (ketikan tersembunyi). Linux menulis ke `~/.zshrc` atau `~/.bashrc`, Windows ke environment variable user.
+- TUI: keempat daftar pilihan memakai satu komponen dengan tampilan baru.
+- Windows: `run` berisi path absolut berspasi tidak lagi membuat Luna gagal start.
+- Windows: `close_app` memverifikasi aplikasinya benar-benar tertutup, menutup Steam lewat `-shutdown`, dan tidak pernah menutup Explorer.
+- Windows: `doctor` bisa menyimpan config berkali-kali (sebelumnya gagal karena `.bak` sudah ada).
+- Windows: `doctor` tidak lagi menawarkan uninstaller.
+- `close_app`: model diingatkan untuk tidak menutup aplikasi lain sebagai pengganti.
+- Tool call dengan `id` atau `name` bertipe salah dari provider tidak lagi menyebabkan error.
+
 ## 1.6.9
 Sesi percakapan (`/new`, `/session`, hapus sesi) di TUI, CLI, dan Telegram, serta tool `volume`.
 

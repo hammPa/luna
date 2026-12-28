@@ -83,9 +83,16 @@ inline std::vector<Toolcall> parse_tool_calls(const json& msg) {
         if (!c.is_object() || !c.contains("function")) continue;
         const json& fn = c["function"];
 
+        if (!fn.is_object()) continue;
+        // null atau tipe salah dianggap kosong
+        const auto text = [](const json& obj, const char* key) {
+            const auto it = obj.find(key);
+            return it != obj.end() && it->is_string() ? it->get<std::string>() : std::string();
+        };
+
         Toolcall tc;
-        tc.id = c.value("id", "");
-        tc.name = fn.value("name", "");
+        tc.id = text(c, "id");
+        tc.name = text(fn, "name");
         if (tc.name.empty()) continue;
 
         tc.arguments = json::object();

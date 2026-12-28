@@ -22,6 +22,5 @@ dashboard/
 *.log.1
 data/
 
-tests
 build-release/
 dist/

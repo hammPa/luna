@@ -36,6 +36,16 @@ ninja
 - Peringatan `CMP0115` soal `run_cli` aman diabaikan.
 - Build ulang setelah mengubah kode cukup `ninja` di folder `build-win`.
 
+## Tes
+
+Unduh `doctest.h` (lihat [testing.md](testing.md)), lalu di folder build:
+
+```
+cmake -DLUNA_BUILD_TESTS=ON ..
+ninja
+.\tests\luna_tests.exe
+```
+
 ## Menjalankan
 
 `luna.exe` butuh DLL curl dan runtime MinGW. Tambahkan ke PATH untuk sesi PowerShell yang sedang terbuka:
@@ -51,13 +61,13 @@ PATH ini hanya berlaku di jendela itu. Alternatifnya, salin `libcurl-x64.dll` (d
 
 Mode TUI butuh terminal sungguhan (Windows Terminal disarankan). Windows 10 versi 1809 ke atas diperkirakan perlu untuk warna ANSI; belum diuji di versi lain.
 
-Variabel lingkungan (PowerShell, hanya sesi ini): `$env:NINE_ROUTER_API_KEY="..."`, `$env:LUNA_ASSISTANT_BOT_TOKEN="..."`, `$env:LUNA_TOTP_SECRET="..."`. Permanen: `setx NAMA "nilai"`, lalu buka terminal baru.
+Variabel lingkungan (PowerShell, hanya sesi ini): `$env:NINE_ROUTER_API_KEY="..."`, `$env:LUNA_ASSISTANT_BOT_TOKEN="..."`, `$env:LUNA_TOTP_SECRET="..."`. Permanen: `.\luna.exe doctor`, menu **API key dan secret**, lalu buka terminal baru.
 
 ## Config di Windows
 
 - Config default: `%APPDATA%\luna\config.json`. Database dan log default: `%LOCALAPPDATA%\luna\`. Path lain bisa ditulis sebagai argumen: `.\luna.exe D:\path\config.json`.
 - Path ditulis dengan `/`: `"allowed_dirs": ["D:/Project/Luna/workspace"]`. `memory_db` dan `log_file` boleh dikosongkan.
-- `apps`: `run` berisi nama program (mis. `notepad`). `process` boleh ditulis tanpa `.exe`.
+- `apps`: `run` berisi nama program (mis. `notepad`). `process` boleh ditulis tanpa `.exe`; kosongkan agar tidak bisa ditutup. `run` yang berspasi harus path absolut.
 - Tool Hyprland tidak terdaftar di Windows.
 
 ## Doctor
@@ -66,7 +76,7 @@ Variabel lingkungan (PowerShell, hanya sesi ini): `$env:NINE_ROUTER_API_KEY="...
 .\luna.exe doctor
 ```
 
-Pilih menu dengan panah dan Enter, Esc untuk kembali. Daftar aplikasi diambil dari Start Menu. Aplikasi Microsoft Store dan pintasan yang membawa argumen tidak ditampilkan.
+Pilih menu dengan panah dan Enter, Esc untuk kembali. Daftar aplikasi diambil dari Start Menu. Aplikasi Microsoft Store, pintasan yang membawa argumen, dan uninstaller tidak ditampilkan. Penyaringan uninstaller berdasarkan nama, jadi tetap baca konfirmasi sebelum menyimpan.
 
 ## Uninstall
 

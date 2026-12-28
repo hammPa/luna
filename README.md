@@ -2,7 +2,7 @@
 
 Asisten AI pribadi berbasis C++17 yang berjalan di terminal Linux dengan antarmuka TUI. Luna bisa ngobrol, mengingat hal tentangmu, menjalankan tool (file, aplikasi, URL, workspace dan jendela desktop, kirim file), dan bisa dikendalikan dari HP lewat bot Telegram, dengan sistem izin berlapis supaya aksi berbahaya tidak jalan sembarangan.
 
-**Versi saat ini: 1.6.9**
+**Versi saat ini: 1.6.10**
 
 Lihat daftar lengkap riwayat versi di [Riwayat versi](CHANGELOG.md)
 
@@ -120,7 +120,7 @@ Dari folder `build/`:
 ./luna                # TUI (bawaan)
 ./luna --cli          # CLI (SSH atau pipe)
 ./luna --telegram     # bot Telegram
-./luna doctor         # cek API key dan tambah aplikasi
+./luna doctor         # isi API key dan tambah aplikasi
 ./luna --help         # bantuan (juga -h)
 ```
 
@@ -142,6 +142,7 @@ TUI butuh terminal interaktif; untuk pipe pakai `--cli`, mis. `echo "halo" | ./l
 - [Troubleshooting](docs/troubleshooting.md)
 - [Fitur Lengkap](docs/features.md)
 - [Windows](docs/windows.md).
+- [Tes](docs/testing.md)
 
 ## Roadmap
 
@@ -169,7 +170,7 @@ TUI butuh terminal interaktif; untuk pipe pakai `--cli`, mis. `echo "halo" | ./l
 - [x] `grep_files` (cari isi file)
 - [x] Pengingat (tampil di TUI dan CLI; Telegram hanya mengelola)
 - [x] Windows (MinGW-w64)
-- [x] `doctor` (cek API key dan wizard tambah aplikasi)
+- [x] `doctor` (isi API key dan wizard tambah aplikasi)
 - [ ] Tool tambahan: kontrol media
 - [ ] `fetch_url` (baca isi halaman, dengan pengaman SSRF)
 - [ ] TUI: seleksi mouse otomatis.

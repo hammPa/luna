@@ -85,7 +85,9 @@ inline void save(const std::string& config_path, const std::string& name,
 
     fs::path backup = file;
     backup += ".bak";
-    fs::copy_file(file, backup, fs::copy_options::overwrite_existing);
+    // MinGW mengabaikan overwrite_existing di Windows: hapus cadangan lama dulu.
+    fs::remove(backup);
+    fs::copy_file(file, backup);
 
     const fs::perms perms = fs::status(file).permissions();
     write_file_atomic(file, j.dump(2) + "\n");

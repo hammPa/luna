@@ -4,6 +4,7 @@
 
 - Tool `read_file`, `send_file`, `move_file`, dan `delete_file` menolak file rahasia berdasarkan nama dan folder. Isi file tidak diperiksa, jadi rahasia di file bernama biasa tetap bisa terbaca.
 - Semua sesi tersimpan di `memory.db` sampai kamu hapus. Cadangan saat upgrade (`memory.db.bak-*.db`) masih memuat riwayat lama; hapus kalau sudah tidak perlu.
+- Secret yang diisi lewat `doctor` disimpan sebagai **teks biasa** di file rc (Linux) atau environment user (Windows). File `.luna.bak` juga memuatnya. Jangan commit file rc berisi secret.
 - Jangan commit `config.json` yang berisi ID pribadi, `memory.db`, atau secret apa pun. Commit `config.example.json` saja.
 - Pesan, isi file yang dibaca tool, daftar jendela, hasil pencarian, dan hasil cuaca dikirim ke provider LLM yang kamu pilih, dan lewat server Telegram (atau proxy-mu) jika memakai mode Telegram.
 - Kata kunci pencarian dikirim ke provider pencarian (Tavily); nama kota untuk `weather` dikirim ke Open-Meteo. Hindari menaruh data pribadi di kata kunci.
@@ -27,7 +28,7 @@
 - Akses web baru sebatas `weather` dan `search_web` (cuplikan hasil). Belum ada `fetch_url` untuk membaca isi halaman.
 - Hanya satu provider pencarian (Tavily) yang tersedia.
 - Cuaca hanya dalam satuan metrik (°C, km/j).
-- Belum ada tes otomatis.
+- Tes otomatis belum mencakup TUI, `doctor` (selain penyimpanan config), aksi desktop sungguhan, dan panggilan jaringan; lihat [testing.md](testing.md).
 - Log belum mencatat permintaan izin dan percobaan kode TOTP.
 - TUI belum punya streaming, dan salin otomatis lewat seleksi mouse (hanya `/copy`, yang hanya ada di TUI).
 - Jejak tool di layar hanya memuat nama, status, dan durasi, tanpa argumen (mis. path file); detail lain ada di `luna.log`.

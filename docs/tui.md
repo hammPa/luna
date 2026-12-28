@@ -51,11 +51,11 @@ Hal yang perlu diketahui:
 | `/clear` | Hapus **sesi yang aktif** (RAM dan database). **Fakta tidak ikut terhapus** |
 | `/start`, `/help` | Bantuan singkat; daftarnya menyesuaikan antarmuka (di Telegram tanpa `/tool`, `/profile`, `/model`) |
 | `/ctx` | tampilkan ukuran konteks yang terpakai |
-| `/tools` | Daftar semua tool dan statusnya (`[on ]`/`[off]`) |
+| `/tools` | TUI: daftar tool yang bisa dipilih (panah; `Space`/Enter hidup-mati; Esc selesai). CLI: daftar tool dan statusnya (`[on ]`/`[off]`) |
 | `/tool on\|off nama` | Hidupkan atau matikan satu tool. Tool nonaktif tidak dikirim ke model. Hanya berlaku selama program jalan; saat restart semua tool kembali aktif |
-| `/profile` | Daftar profil tool; yang aktif ditandai `*` |
+| `/profile` | TUI: daftar profil (panah, Enter pakai, Esc tutup), yang aktif ditandai `●`. CLI: daftar, yang aktif ditandai `*` |
 | `/profile nama` | Ganti profil: hanya tool di profil itu yang aktif (menghapus perubahan `/tool` sebelumnya). Header menampilkan jumlah tool dan nama profil |
-| `/model` | Daftar semua pasangan provider dan model (bernomor, urut abjad provider lalu model); yang aktif ditandai `*` |
+| `/model` | TUI: daftar model per provider dengan `max_context` dan `history_limit` (panah, Enter pakai, Esc tutup), yang aktif ditandai `●`. CLI: daftar bernomor, yang aktif ditandai `*` |
 | `/model nomor` | Pindah ke model itu tanpa restart. Riwayat tetap dipakai, `max_context` dan `history_limit` mengikuti model baru, angka konteks diulang dari awal. Jika gagal dibuat, model lama tetap aktif. Hanya berlaku selama program jalan |
 | `/copy` | Salin balasan Luna terakhir ke clipboard (OSC 52) |
 | `/copy code` | Salin hanya blok kode terakhir dari balasan Luna |

@@ -6,6 +6,7 @@
 luna/
 ├── CMakeLists.txt
 ├── config.example.json
+├── tests/                  tes otomatis (doctest), lihat docs/testing.md
 ├── third_party/            nlohmann/json.hpp, SQLiteCpp/
 └── src/
     ├── main.cpp            pemilihan mode, wiring objek
@@ -94,7 +95,7 @@ Status diturunkan dari teks hasil tool karena `ToolRegistry::run` hanya mengemba
 - `sysinfo.hpp`: data mentah info sistem (`sysinfo::Memory`, `Load`, `Disk`, `Battery`, `Uptime`). Tool `system_info` hanya memvalidasi dan memformat. Windows tidak punya load average, jadi baris CPU menampilkan "beban tidak terbaca".
 - `terminal.hpp`: `stdin_is_tty()`, `stdout_is_tty()`, `install_sigint_handler()`, `init_terminal()`. Linux memakai `sigaction` tanpa `SA_RESTART`. Windows mengaktifkan konsol UTF-8 dan mode VT, dan memakai `std::signal`.
 - `null_device.hpp`: `kNullDevice` (`/dev/null` atau `NUL`).
-- `app_control.hpp`: `close_app` dan `open_url` per OS. Linux: `pkill`/`pgrep` dan `xdg-open`. Windows: `taskkill` (tanpa `/F`, `.exe` ditambahkan otomatis) dan `ShellExecuteW`.
+- `app_control.hpp`: `close_app` dan `open_url` per OS. Linux: `pkill`/`pgrep` dan `xdg-open`. Windows: `taskkill` (tanpa `/F`, `.exe` ditambahkan otomatis; Steam memakai `-shutdown`, Explorer ditolak) dengan verifikasi lewat daftar proses, dan `ShellExecuteW`.
 - `totp_code.hpp`: `totp_code(secret, waktu)`. Linux memanggil `oathtool`. Windows memakai HMAC-SHA1 dari BCrypt bawaan Windows, dengan decode base32 dan pemotongan 6 digit yang ditulis sendiri.
 - `path_rules.hpp`: aturan path tambahan untuk `PathGuard`. Windows menolak nama perangkat (`CON`, `NUL`, `COM1`, dan sebagainya), alternate data stream, path UNC, serta titik atau spasi di ujung nama, dan membandingkan komponen tanpa peka huruf besar-kecil. Linux tidak menambah aturan.
 

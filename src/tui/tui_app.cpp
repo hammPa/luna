@@ -8,7 +8,7 @@
 #include "tui/tui_prompter.hpp"
 #include "tui/core/tui_state.hpp"
 #include "tui/core/tui_view.hpp"
-#include "tui/core/session_picker.hpp"
+#include "tui/core/pickers.hpp"
 #include "tools/tool_registry.hpp"
 #include "memory/reminders.hpp"
 #include "utils/log.hpp"
